@@ -161,14 +161,5 @@ function saveSample(): void {
         class="overflow-x-auto whitespace-pre rounded border border-slate-300 bg-slate-50 p-3 font-mono text-xs leading-relaxed"
         >{{ sampleText }}</pre>
     </div>
-
-    <div class="rounded border border-dashed border-amber-600 bg-amber-50 p-4 text-sm">
-      <p class="font-bold">{{ t('csvSpec.questionsTitle') }}</p>
-      <ul class="mt-2 list-disc pl-5">
-        <li v-for="(question, index) in tm('csvSpec.questions') as string[]" :key="index">
-          {{ question }}
-        </li>
-      </ul>
-    </div>
   </section>
 </template>

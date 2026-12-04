@@ -2,10 +2,9 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
-import { listOrders } from '@/api/orders'
+import { listOrders } from '@/api'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppToast from '@/components/AppToast.vue'
-import DemoSwitch from '@/components/DemoSwitch.vue'
 import LanguageSwitch from '@/components/LanguageSwitch.vue'
 import { useIdleLogout } from '@/composables/useIdleLogout'
 import { useMailbox } from '@/composables/useMailbox'
@@ -17,7 +16,7 @@ const router = useRouter()
 const route = useRoute()
 const { t } = useI18n()
 
-type MenuItem = { to: string; label: string; badge?: number; badgeLabel?: string }
+type MenuItem = { to: string; label: string; badge?: number; badgeLabel?: string; icon?: 'mail' }
 type MenuGroup = { title?: string; items: MenuItem[]; primary?: { to: string; label: string } }
 
 // Counts shown as red badges in the menu.
@@ -51,6 +50,7 @@ const menu = computed<MenuGroup[]>(() => {
           {
             to: '/mail',
             label: t('nav.mail'),
+            icon: 'mail' as const,
             badge: mail.unread.value,
             badgeLabel: t('nav.newMail', { count: mail.unread.value }),
           },
@@ -71,10 +71,12 @@ const menu = computed<MenuGroup[]>(() => {
         items: [
           { to: '/sendlog', label: t('nav.sendLog') },
           { to: '/billing', label: t('nav.billing') },
+          { to: '/reconciliation', label: t('nav.reconciliation') },
           { to: '/csv-spec', label: t('nav.csvSpec') },
           {
             to: '/mail',
             label: t('nav.mail'),
+            icon: 'mail' as const,
             badge: mail.unread.value,
             badgeLabel: t('nav.newMail', { count: mail.unread.value }),
           },
@@ -89,6 +91,7 @@ const menu = computed<MenuGroup[]>(() => {
           { to: '/sendlog', label: t('nav.sendLog') },
           { to: '/csv-spec', label: t('nav.csvSpec') },
           { to: '/billing', label: t('nav.billing') },
+          { to: '/reconciliation', label: t('nav.reconciliation') },
         ],
       },
       {
@@ -99,6 +102,7 @@ const menu = computed<MenuGroup[]>(() => {
           {
             to: '/mail',
             label: t('nav.mail'),
+            icon: 'mail' as const,
             badge: mail.unread.value,
             badgeLabel: t('nav.newMail', { count: mail.unread.value }),
           },
@@ -135,7 +139,6 @@ async function onLogout(): Promise<void> {
           <div class="text-xl font-bold">{{ t('common.appName') }}</div>
         </div>
         <div class="flex flex-wrap items-center gap-3">
-          <DemoSwitch />
           <LanguageSwitch />
           <span class="text-base text-slate-200">{{ auth.user?.label }} ({{ roleName }})</span>
           <AppButton variant="secondary" @click="router.push('/password')">{{
@@ -166,7 +169,23 @@ async function onLogout(): Promise<void> {
                 class="flex items-center justify-between rounded px-3 py-2 text-base text-slate-200 hover:bg-slate-700 hover:text-white"
                 active-class="bg-slate-700 font-bold text-white"
               >
-                <span>{{ item.label }}</span>
+                <span class="flex items-center gap-2">
+                  <svg
+                    v-if="item.icon === 'mail'"
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    class="h-5 w-5 shrink-0"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <rect x="3" y="5" width="18" height="14" rx="2" />
+                    <path d="M3 7l9 6 9-6" />
+                  </svg>
+                  <span>{{ item.label }}</span>
+                </span>
                 <span
                   v-if="item.badge"
                   class="ml-2 inline-flex min-w-6 items-center justify-center rounded-full bg-red-800 px-2 text-sm font-bold text-white"

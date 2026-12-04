@@ -11,6 +11,8 @@ export default defineConfig({
   use: {
     baseURL: `http://127.0.0.1:${PORT}`,
     trace: 'retain-on-failure',
+    // The app opens in Japanese; the tests check English text, so they start with English saved.
+    storageState: 'e2e/english-storage.json',
   },
   webServer: {
     command: `npm run dev -- --host 127.0.0.1 --port ${PORT}`,

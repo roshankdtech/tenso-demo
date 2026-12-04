@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 import AppAlert from '@/components/ui/AppAlert.vue'
 import AppButton from '@/components/ui/AppButton.vue'
 import { useMailbox } from '@/composables/useMailbox'
-import type { MailMessage } from '@/api/mail'
+import type { MailMessage } from '@/api'
 
 const { t } = useI18n()
 const mail = useMailbox(5000)

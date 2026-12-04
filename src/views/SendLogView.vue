@@ -5,7 +5,7 @@ import { RouterLink } from 'vue-router'
 import AppAlert from '@/components/ui/AppAlert.vue'
 import AppButton from '@/components/ui/AppButton.vue'
 import { describeError } from '@/i18n/errors'
-import { listSendLog, retrySend } from '@/api/sendlog'
+import { getSendLogCsv, listSendLog, retrySend } from '@/api'
 import { useToast } from '@/composables/useToast'
 import type { SendLogEntry } from '@/types'
 import { CSV_COLUMNS } from '@/utils/csv'
@@ -15,6 +15,10 @@ const { t, tm } = useI18n()
 const toast = useToast()
 const entries = ref<SendLogEntry[]>([])
 const error = ref('')
+// Shown only when the app runs against this computer (the local stack or the built-in mock),
+// so the hosted site never shows it. An unset address means the mock.
+const apiUrl = import.meta.env.VITE_SUPABASE_URL ?? ''
+const localDemo = !apiUrl || /\/\/(127\.0\.0\.1|localhost)[:/]/.test(apiUrl)
 const loading = ref(true)
 
 const headers = computed(() => tm('sendLog.cols') as string[])
@@ -38,18 +42,30 @@ function canRetry(entry: SendLogEntry): boolean {
   return !entry.ok && !entries.value.some((e) => e.orderNo === entry.orderNo && e.ok)
 }
 
-function saveOne(entry: SendLogEntry): void {
-  downloadText(entry.fileName, entry.csvText)
-  toast.show(t('detail.csvSaved', { file: entry.fileName }))
+/** The CSVs are loaded when saved, not with the list. */
+async function saveOne(entry: SendLogEntry): Promise<void> {
+  error.value = ''
+  try {
+    downloadText(entry.fileName, await getSendLogCsv(entry.id))
+    toast.show(t('detail.csvSaved', { file: entry.fileName }))
+  } catch (err) {
+    error.value = describeError(err, t, 'errors.unexpected')
+  }
 }
 
-function saveAll(): void {
+async function saveAll(): Promise<void> {
   const successful = entries.value.filter((e) => e.ok)
   if (!successful.length) return
-  const header = CSV_COLUMNS.join(',')
-  const rows = successful.flatMap((e) => e.csvText.split('\r\n').slice(1).filter(Boolean))
-  downloadText('order_2026-11_送信分.csv', [header, ...rows].join('\r\n') + '\r\n')
-  toast.show(t('detail.csvSaved', { file: 'order_2026-11_送信分.csv' }))
+  error.value = ''
+  try {
+    const texts = await Promise.all(successful.map((e) => getSendLogCsv(e.id)))
+    const header = CSV_COLUMNS.join(',')
+    const rows = texts.flatMap((text) => text.split('\r\n').slice(1).filter(Boolean))
+    downloadText('order_2026-11_送信分.csv', [header, ...rows].join('\r\n') + '\r\n')
+    toast.show(t('detail.csvSaved', { file: 'order_2026-11_送信分.csv' }))
+  } catch (err) {
+    error.value = describeError(err, t, 'errors.unexpected')
+  }
 }
 
 async function retry(entry: SendLogEntry): Promise<void> {
@@ -108,7 +124,12 @@ async function retry(entry: SendLogEntry): Promise<void> {
               {{ entry.lineCount }}
             </td>
             <td class="border border-slate-300 px-2 py-2 text-center">
-              <span v-if="entry.ok" class="font-bold text-green-800">{{ t('sendLog.sent') }}</span>
+              <template v-if="entry.ok">
+                <span class="font-bold text-green-800">{{ t('sendLog.sent') }}</span>
+                <div v-if="localDemo" class="text-xs font-bold text-amber-800">
+                  {{ t('sendLog.localDemo') }}
+                </div>
+              </template>
               <template v-else>
                 <span class="font-bold text-red-800">{{ t('sendLog.failed') }}</span>
                 <div class="text-xs text-slate-600">{{ entry.error }}</div>

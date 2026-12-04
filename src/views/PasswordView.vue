@@ -42,16 +42,18 @@ async function onSubmit(): Promise<void> {
   submitting.value = true
   try {
     await changePassword(current.value, next.value)
+    auth.passwordChosen()
     toast.show(t('password.saved'))
     const role = auth.role
     await router.push(role ? roleHome[role] : '/login')
   } catch (err) {
     // The server names the field and reason; show it on that field.
-    if (err instanceof ApiError && err.code === 'wrongCurrent')
+    if (err instanceof ApiError && err.code === 'password.current_wrong')
       errors.current = t('password.errors.wrongCurrent')
-    else if (err instanceof ApiError && err.code === 'tooShort')
+    else if (err instanceof ApiError && err.code === 'password.too_short')
       errors.next = t('password.errors.tooShort')
-    else if (err instanceof ApiError && err.code === 'same') errors.next = t('password.errors.same')
+    else if (err instanceof ApiError && err.code === 'password.same_as_current')
+      errors.next = t('password.errors.same')
     else formError.value = describeError(err, t, 'errors.unexpected')
   } finally {
     submitting.value = false
@@ -64,6 +66,9 @@ async function onSubmit(): Promise<void> {
     <h1 class="text-2xl font-bold">{{ t('password.title') }}</h1>
     <p class="text-sm text-slate-700">{{ t('password.note') }}</p>
 
+    <AppAlert v-if="auth.user?.mustChangePassword" tone="info">{{
+      t('password.mustChange')
+    }}</AppAlert>
     <AppAlert v-if="formError" tone="error">{{ formError }}</AppAlert>
 
     <form

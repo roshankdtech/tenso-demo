@@ -16,6 +16,7 @@ import ReceivedView from '@/views/approver/ReceivedView.vue'
 import SendLogView from '@/views/SendLogView.vue'
 import CsvSpecView from '@/views/CsvSpecView.vue'
 import BillingView from '@/views/BillingView.vue'
+import ReconciliationView from '@/views/ReconciliationView.vue'
 import ItemsView from '@/views/admin/ItemsView.vue'
 import DestinationsView from '@/views/admin/DestinationsView.vue'
 import AccountsView from '@/views/admin/AccountsView.vue'
@@ -87,6 +88,12 @@ export const routes: RouteRecordRaw[] = [
         component: BillingView,
         meta: { roles: ['approver', 'admin'] },
       },
+      {
+        path: '/reconciliation',
+        name: 'reconciliation',
+        component: ReconciliationView,
+        meta: { roles: ['approver', 'admin'] },
+      },
 
       // 管理者 (Kumon admin)
       { path: '/items', name: 'items', component: ItemsView, meta: { roles: ['admin'] } },
@@ -133,6 +140,11 @@ router.beforeEach(async (to) => {
   const needsLogin = to.matched.some((r) => r.meta.requiresAuth)
   if (needsLogin && !auth.isLoggedIn) {
     return { name: 'login', query: { redirect: to.fullPath } }
+  }
+
+  // A temporary password (issued by an administrator) must be replaced before anything else.
+  if (auth.user?.mustChangePassword && to.name !== 'password') {
+    return { name: 'password' }
   }
 
   const allowed = to.matched.find((r) => r.meta.roles)?.meta.roles

@@ -39,3 +39,9 @@ export async function updateOrder(no: string, body: OrderInput): Promise<Order> 
   const { data } = await apiClient.put<Order>(`/orders/${encodeURIComponent(no)}/`, body)
   return data
 }
+
+/** The requester cancels an order that is not yet approved. */
+export async function cancelOrder(no: string): Promise<Order> {
+  const { data } = await apiClient.post<Order>(`/orders/${encodeURIComponent(no)}/cancel/`)
+  return data
+}

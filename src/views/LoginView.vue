@@ -68,14 +68,13 @@ async function goHome(): Promise<void> {
 
 function messageFor(err: unknown): string {
   if (err instanceof ApiError) {
-    if (err.status === 401 && err.code === 'wrong' && err.left !== null) {
+    if (err.code === 'login.invalid' && err.left !== null) {
       return t('login.errors.wrong', { left: err.left })
     }
-    if (err.status === 401 && err.code === 'unknown') return t('login.errors.unknown')
-    if (err.status === 401 && err.code === 'otpWrong') return t('login.errors.otpWrong')
-    if (err.status === 401 && err.code === 'locked') return t('login.errors.locked')
-    if (err.status === 401 && err.code === 'lockedAccount') return t('login.errors.lockedAccount')
-    if (err.status === 403 && err.code === 'stopped') return t('login.errors.stopped')
+    if (err.code === 'login.invalid') return t('login.errors.unknown')
+    if (err.code === 'login.code_invalid') return t('login.errors.otpWrong')
+    if (err.code === 'login.locked') return t('login.errors.locked')
+    if (err.code === 'login.stopped') return t('login.errors.stopped')
   }
   return describeError(err, t, 'errors.unexpected')
 }
@@ -149,7 +148,7 @@ const maskedMail = computed(() => {
 
 <template>
   <main
-    class="min-h-screen bg-gradient-to-br from-slate-700 via-slate-800 to-slate-900 text-slate-100"
+    class="login-page min-h-screen bg-gradient-to-br from-slate-700 via-slate-800 to-slate-900 text-slate-100"
   >
     <div class="mx-auto flex max-w-3xl flex-col gap-8 px-4 py-10">
       <div class="w-full max-w-md self-center">

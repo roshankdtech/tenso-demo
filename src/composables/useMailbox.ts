@@ -1,6 +1,6 @@
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
-import { listMailOutbox } from '@/api/mail'
-import type { MailMessage } from '@/api/mail'
+import { listMailOutbox } from '@/api'
+import type { MailMessage } from '@/api'
 import { useAuthStore } from '@/stores/auth'
 
 const STORAGE_PREFIX = 'tenso.mail.seen.'

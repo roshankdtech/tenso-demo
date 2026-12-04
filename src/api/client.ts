@@ -15,7 +15,7 @@ type ValidationError = components['schemas']['ValidationError'] & {
 export class ApiError extends Error {
   readonly status: number
   readonly field: string | null
-  /** Machine-readable reason from the server, e.g. 'wrong' or 'locked'. Null when none is sent. */
+  /** Machine-readable reason from the server, e.g. 'login.invalid' or 'login.locked'. Null when none is sent. */
   readonly code: string | null
   /** Tries left before a lockout, when the server sends it. */
   readonly left: number | null

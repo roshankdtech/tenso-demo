@@ -6,8 +6,8 @@ import AppButton from '@/components/ui/AppButton.vue'
 import AppInput from '@/components/ui/AppInput.vue'
 import AppSelect from '@/components/ui/AppSelect.vue'
 import { describeError } from '@/i18n/errors'
-import { listAccounts, resetAccountPassword, saveAccount, unlockAccount } from '@/api/masters'
-import type { AccountInput } from '@/api/masters'
+import { listAccounts, resetAccountPassword, saveAccount, unlockAccount } from '@/api'
+import type { AccountInput } from '@/api'
 import { useToast } from '@/composables/useToast'
 import { useAuthStore } from '@/stores/auth'
 import { useMastersStore } from '@/stores/masters'
@@ -151,7 +151,8 @@ async function save(): Promise<void> {
       mail: form.mail.trim(),
       status: form.status === 'ロック中' ? 'ロック中' : form.status,
     }
-    await saveAccount(input, isNew.value)
+    const saved = await saveAccount(input, isNew.value)
+    showIssued(saved)
     await load()
     toast.show(
       t('masters.savedAccount', {
@@ -191,12 +192,31 @@ async function toggle(a: Account): Promise<void> {
   }
 }
 
+/** The temporary password is shown here once; the server does not send it again. */
+const issued = ref<{ id: string; password: string } | null>(null)
+
+function showIssued(account: Account): void {
+  if (account.temporaryPassword) {
+    issued.value = { id: account.id, password: account.temporaryPassword }
+  }
+}
+
+async function copyIssued(): Promise<void> {
+  if (!issued.value) return
+  try {
+    await navigator.clipboard.writeText(issued.value.password)
+    toast.show(t('masters.copied'))
+  } catch {
+    // The clipboard is not available: the password is on screen to copy by hand.
+  }
+}
+
 async function resetPassword(a: Account): Promise<void> {
   pageError.value = ''
   try {
-    await resetAccountPassword(a.id)
+    showIssued(await resetAccountPassword(a.id))
     await load()
-    toast.show(t('masters.resetDone', { id: a.id, mail: a.mail }))
+    toast.show(t('masters.resetDone', { id: a.id }))
   } catch (err) {
     pageError.value = describeError(err, t, 'errors.unexpected')
   }
@@ -238,6 +258,22 @@ function saveCsv(): void {
   <section class="flex flex-col gap-4">
     <h1 class="text-2xl font-bold">{{ t('masters.accountsTitle') }}</h1>
     <AppAlert v-if="pageError" tone="error">{{ pageError }}</AppAlert>
+
+    <div
+      v-if="issued"
+      id="issued-password-box"
+      class="flex flex-col gap-2 rounded-lg border border-amber-500 bg-amber-50 p-4"
+    >
+      <p class="font-semibold">{{ t('masters.issuedTitle', { id: issued.id }) }}</p>
+      <p class="text-sm text-slate-700">{{ t('masters.issuedNote') }}</p>
+      <p id="issued-password" class="font-mono text-lg font-bold select-all">
+        {{ issued.password }}
+      </p>
+      <div class="flex gap-2">
+        <AppButton variant="secondary" @click="copyIssued">{{ t('masters.copy') }}</AppButton>
+        <AppButton variant="secondary" @click="issued = null">{{ t('masters.dismiss') }}</AppButton>
+      </div>
+    </div>
 
     <div
       class="flex flex-wrap items-center justify-between gap-3 rounded border border-slate-400 bg-slate-100 p-3 text-sm"

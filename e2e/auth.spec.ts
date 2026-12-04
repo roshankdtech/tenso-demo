@@ -73,20 +73,25 @@ test('password can be shown and hidden', async ({ page }) => {
   await expect(page.locator('#password')).toHaveAttribute('type', 'password')
 })
 
-test('English is the default, and the switch to Japanese is remembered', async ({ page }) => {
-  await page.goto('/login/warehouse')
-  await expect(page.getByRole('heading', { name: 'Warehouse log in' })).toBeVisible()
-  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+test.describe('language', () => {
+  // No saved choice, so the app starts in its default language.
+  test.use({ storageState: { cookies: [], origins: [] } })
 
-  await page.getByRole('button', { name: '日本語' }).click()
-  await expect(page.getByRole('heading', { name: '倉庫のログイン' })).toBeVisible()
-  await expect(page.locator('html')).toHaveAttribute('lang', 'ja')
+  test('Japanese is the default, and the switch to English is remembered', async ({ page }) => {
+    await page.goto('/login/warehouse')
+    await expect(page.getByRole('heading', { name: '倉庫のログイン' })).toBeVisible()
+    await expect(page.locator('html')).toHaveAttribute('lang', 'ja')
 
-  await page.reload()
-  await expect(page.getByRole('heading', { name: '倉庫のログイン' })).toBeVisible()
+    await page.getByRole('button', { name: 'English' }).click()
+    await expect(page.getByRole('heading', { name: 'Warehouse log in' })).toBeVisible()
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en')
 
-  await page.getByRole('button', { name: 'English' }).click()
-  await expect(page.getByRole('heading', { name: 'Warehouse log in' })).toBeVisible()
+    await page.reload()
+    await expect(page.getByRole('heading', { name: 'Warehouse log in' })).toBeVisible()
+
+    await page.getByRole('button', { name: '日本語' }).click()
+    await expect(page.getByRole('heading', { name: '倉庫のログイン' })).toBeVisible()
+  })
 })
 
 test('the three icons open their own log in pages', async ({ page }) => {

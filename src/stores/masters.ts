@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import { listItems, listWarehouses } from '@/api/masters'
+import { listItems, listWarehouses } from '@/api'
 import type { Item, Warehouse } from '@/types'
 
 /**

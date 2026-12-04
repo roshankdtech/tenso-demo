@@ -196,6 +196,17 @@ const warehouses: Warehouse[] = [
     'N-1205',
     3800,
   ),
+  wh(
+    'W06',
+    'Adachi Warehouse (Buyee)',
+    'T-1206',
+    'Address to be confirmed by Tenso',
+    '',
+    '',
+    '',
+    '',
+    3500,
+  ),
 ]
 
 function wh(
@@ -229,6 +240,8 @@ type StoredAccount = Account & { password: string; label: string; mailAddress: s
 const accounts: StoredAccount[] = [
   acct('adachi-sato', 'warehouse', 'W01', '佐藤', 'sato.adachi@example.jp', '11/26 09:58'),
   acct('adachi-suzuki', 'warehouse', 'W01', '鈴木', 'suzuki.adachi@example.jp', '11/25 11:02'),
+  acct('adachi-tenso', 'warehouse', 'W01', 'Adachi (Tenso)', 'adachi.tenso@example.jp', '—'),
+  acct('adachi-buyee', 'warehouse', 'W06', 'Adachi (Buyee)', 'adachi.buyee@example.jp', '—'),
   acct('hino-tanaka', 'warehouse', 'W02', '田中', 'tanaka.hino@example.jp', '11/26 08:40'),
   acct('soka-ito', 'warehouse', 'W03', '伊藤', 'ito.soka@example.jp', '11/26 09:12'),
   acct('atsugi-watanabe', 'warehouse', 'W04', '渡辺', 'watanabe.atsugi@example.jp', '11/25 16:28'),
@@ -530,8 +543,8 @@ const outbox: MailMessage[] = [
     id: 1,
     at: '2026/11/25 10:02',
     to: 'edi-admin@example.jp',
-    subject: 'Send to Kumon failed: PO-2611-0028',
-    body: 'The CSV could not be sent (timeout). Retry it from the send log.',
+    subject: '久門紙器工業への送信失敗 PO-2611-0028',
+    body: '（理由: タイムアウト）。送信履歴から再送してください。',
   },
 ]
 let nextMailId = 2
@@ -553,8 +566,8 @@ function notifyApprovers(o: Order): void {
     .map((a) => a.mailAddress)
   sendMail(
     to,
-    `New order to approve: ${o.no}`,
-    `${warehouseNameOf(o)} requested ${o.lines.length} line(s), delivery ${o.due}. Review it in the approvals list.`,
+    `新規申請 ${o.no}`,
+    `${warehouseNameOf(o)} が ${o.no} を申請しました。承認をお願いします。`,
   )
 }
 
@@ -572,7 +585,23 @@ function notifyOwner(o: Order, subject: string, body: string): void {
   if (owner && owner.status === '有効') sendMail([owner.mailAddress], subject, body)
 }
 
-const sendLog: SendLogEntry[] = [
+/** The mock keeps the CSV text with each entry; the list leaves it out (it is loaded on demand). */
+type StoredSendLog = SendLogEntry & { csvText: string }
+
+function listedEntry(e: StoredSendLog): SendLogEntry {
+  return {
+    id: e.id,
+    at: e.at,
+    orderNo: e.orderNo,
+    warehouseName: e.warehouseName,
+    fileName: e.fileName,
+    lineCount: e.lineCount,
+    ok: e.ok,
+    error: e.error,
+  }
+}
+
+const sendLog: StoredSendLog[] = [
   sendEntry(
     1,
     '2026/11/25 10:02',
@@ -596,7 +625,7 @@ function sendEntry(
   orderNo: string,
   ok: boolean,
   error: string,
-): SendLogEntry {
+): StoredSendLog {
   const target = orders.find((o) => o.no === orderNo)
   return {
     id,
@@ -697,7 +726,17 @@ function toUser(a: StoredAccount): User {
     warehouseId: a.warehouseId,
     label: a.label,
     mail: a.mailAddress,
+    mustChangePassword: !a.passwordSet,
   }
+}
+
+/** A random temporary password for the mock (the real server makes its own). */
+function tempPassword(): string {
+  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789'
+  return Array.from(
+    { length: 12 },
+    () => alphabet[Math.floor(Math.random() * alphabet.length)],
+  ).join('')
 }
 
 function isCsvSent(no: string): boolean {
@@ -796,7 +835,8 @@ function readBody(req: MockRequest): Promise<Record<string, unknown>> {
 }
 
 function canSeeOrder(account: StoredAccount, o: Order): boolean {
-  if (account.role === 'warehouse') return o.warehouseId === account.warehouseId
+  if (account.role === 'warehouse')
+    return o.warehouseId === account.warehouseId || o.ownerId === account.id
   return true
 }
 
@@ -867,18 +907,18 @@ export async function handleMockRequest(req: MockRequest, res: MockResponse): Pr
     const username = String(body.username ?? '')
     const password = String(body.password ?? '')
     const a = accounts.find((x) => x.id === username)
-    if (!a) return send(res, 401, { detail: 'Invalid.', code: 'unknown' })
-    if (a.status === '停止') return send(res, 403, { detail: 'Stopped.', code: 'stopped' })
-    if (a.status === 'ロック中') return send(res, 401, { detail: 'Locked.', code: 'lockedAccount' })
+    if (!a) return send(res, 401, { detail: 'Invalid.', code: 'login.invalid' })
+    if (a.status === '停止') return send(res, 403, { detail: 'Stopped.', code: 'login.stopped' })
+    if (a.status === 'ロック中') return send(res, 423, { detail: 'Locked.', code: 'login.locked' })
     if (password === 'x' || password === '') {
       const n = (failedLogins.get(a.id) ?? 0) + 1
       failedLogins.set(a.id, n)
       if (n >= 5) {
         a.status = 'ロック中'
         failedLogins.delete(a.id)
-        return send(res, 401, { detail: 'Locked.', code: 'locked' })
+        return send(res, 423, { detail: 'Locked.', code: 'login.locked' })
       }
-      return send(res, 401, { detail: 'Wrong.', code: 'wrong', left: 5 - n })
+      return send(res, 401, { detail: 'Wrong.', code: 'login.invalid', left: 5 - n })
     }
     failedLogins.delete(a.id)
     if (a.role === 'warehouse') {
@@ -892,7 +932,7 @@ export async function handleMockRequest(req: MockRequest, res: MockResponse): Pr
     const a = accounts.find((x) => x.id === String(body.username ?? ''))
     const code = String(body.code ?? '')
     if (!a || !/^\d{6}$/.test(code))
-      return send(res, 401, { detail: 'Wrong code.', code: 'otpWrong' })
+      return send(res, 401, { detail: 'Wrong code.', code: 'login.code_invalid' })
     startSession(res, a.id)
     return send(res, 200, toUser(a))
   }
@@ -918,19 +958,19 @@ export async function handleMockRequest(req: MockRequest, res: MockResponse): Pr
       return send(res, 422, {
         detail: 'The current password is not correct.',
         field: 'current',
-        code: 'wrongCurrent',
+        code: 'password.current_wrong',
       })
     if (next.length < 8)
       return send(res, 422, {
         detail: 'Use at least 8 characters.',
         field: 'next',
-        code: 'tooShort',
+        code: 'password.too_short',
       })
     if (next === current)
       return send(res, 422, {
         detail: 'Choose a password different from the current one.',
         field: 'next',
-        code: 'same',
+        code: 'password.same_as_current',
       })
     account.password = next
     account.passwordSet = true
@@ -1012,7 +1052,7 @@ export async function handleMockRequest(req: MockRequest, res: MockResponse): Pr
       created.status = (body.status as Account['status']) ?? '有効'
       created.passwordSet = false
       accounts.push(created)
-      return send(res, 200, { ...created, password: undefined })
+      return send(res, 200, { ...created, temporaryPassword: tempPassword() })
     }
     const parts = path.split('/')
     const id = decodeURIComponent(parts[2] ?? '')
@@ -1020,7 +1060,7 @@ export async function handleMockRequest(req: MockRequest, res: MockResponse): Pr
     if (!target) return send(res, 404, { detail: 'Not found.' })
     if (method === 'POST' && parts[3] === 'reset-password') {
       target.passwordSet = false
-      return send(res, 200, target)
+      return send(res, 200, { ...target, temporaryPassword: tempPassword() })
     }
     if (method === 'POST' && parts[3] === 'unlock') {
       target.status = '有効'
@@ -1054,7 +1094,7 @@ export async function handleMockRequest(req: MockRequest, res: MockResponse): Pr
   // Orders
   if (method === 'GET' && path === '/orders/') {
     const scope = url.searchParams.get('scope')
-    const mine = (o: Order) => o.warehouseId === account.warehouseId
+    const mine = (o: Order) => o.warehouseId === account.warehouseId || o.ownerId === account.id
     let list: Order[] = orders
     if (scope === 'mine')
       list = orders.filter(
@@ -1084,6 +1124,20 @@ export async function handleMockRequest(req: MockRequest, res: MockResponse): Pr
     }
     return send(res, 200, list.map(withCsvState))
   }
+  // CR-9: only the requester cancels an order that is not yet approved.
+  const cancelRoute = /^\/orders\/([^/]+)\/cancel\/$/.exec(path)
+  if (method === 'POST' && cancelRoute) {
+    if (account.role !== 'warehouse') return send(res, 403, { detail: 'Forbidden.' })
+    const target = orders.find((o) => o.no === decodeURIComponent(cancelRoute[1]))
+    if (!target) return send(res, 404, { detail: 'Not found.' })
+    if (target.ownerId !== account.id)
+      return send(res, 403, { detail: 'Only the requester can cancel.' })
+    if (target.status !== '進行中' && target.status !== '差し戻し')
+      return send(res, 422, { detail: 'order.not_cancellable', code: 'order.not_cancellable' })
+    target.status = '取消'
+    target.history.push(h(nowStamp(), '取消', displayName(account)))
+    return send(res, 200, withCsvState(target))
+  }
   if (method === 'POST' && path === '/orders/') {
     const lines = validLines(body.lines)
     const draft = body.draft !== false
@@ -1101,7 +1155,8 @@ export async function handleMockRequest(req: MockRequest, res: MockResponse): Pr
     }
     const problem = lines.map(lineProblem).find(Boolean)
     if (problem && !draft) return send(res, 422, problemBody(problem))
-    const warehouseId = proxy ? String(body.warehouseId ?? '') : (account.warehouseId ?? '')
+    // The destination is chosen on the form (required); a proxy entry names its warehouse too.
+    const warehouseId = String(body.warehouseId ?? '')
     if (!warehouses.some((w) => w.id === warehouseId))
       return send(res, 422, {
         detail: 'warehouseRequired',
@@ -1135,8 +1190,8 @@ export async function handleMockRequest(req: MockRequest, res: MockResponse): Pr
         orders.unshift(created)
         notifyWarehouse(
           created,
-          `Proxy order entered for your warehouse: ${created.no}`,
-          created.proxyReason,
+          `代理申請 ${created.no}`,
+          `${warehouseNameOf(created)} の代理で ${created.no} が入力されました（理由: ${created.proxyReason}）。`,
         )
         approveNow(created, account, true)
         return send(res, 200, withCsvState(created))
@@ -1149,8 +1204,8 @@ export async function handleMockRequest(req: MockRequest, res: MockResponse): Pr
       if (proxy) {
         notifyWarehouse(
           created,
-          `Proxy order entered for your warehouse: ${created.no}`,
-          created.proxyReason,
+          `代理申請 ${created.no}`,
+          `${warehouseNameOf(created)} の代理で ${created.no} が入力されました（理由: ${created.proxyReason}）。`,
         )
       }
     }
@@ -1222,13 +1277,63 @@ export async function handleMockRequest(req: MockRequest, res: MockResponse): Pr
     }
     return send(res, 200, approved)
   }
+  // CR-5: the approver reduces quantities, or cancels a line (quantity 0). Reduce only; at least one line stays.
+  const adjust = /^\/approvals\/([^/]+)\/adjust\/$/.exec(path)
+  if (method === 'POST' && adjust) {
+    if (account.role !== 'approver')
+      return send(res, 403, { detail: 'Only approvers can change lines.' })
+    const target = orders.find((o) => o.no === decodeURIComponent(adjust[1]))
+    if (!target) return send(res, 404, { detail: 'Not found.' })
+    if (target.status !== '進行中')
+      return send(res, 422, { detail: 'order.not_decidable', code: 'order.not_decidable' })
+    const changes = (Array.isArray(body.changes) ? body.changes : []) as Array<{
+      line: number
+      qty: number
+    }>
+    if (changes.length === 0)
+      return send(res, 422, { detail: 'adjustNothingToChange', code: 'adjustNothingToChange' })
+    const cancelled = new Set<number>()
+    const parts: string[] = []
+    for (const c of changes) {
+      const idx = Number(c.line) - 1
+      const line = target.lines[idx]
+      if (!line) return send(res, 422, { detail: 'adjustLineNotFound', code: 'adjustLineNotFound' })
+      const qty = Number(c.qty)
+      if (!Number.isInteger(qty) || qty < 0)
+        return send(res, 422, { detail: 'qtyInvalid', code: 'qtyInvalid' })
+      const it = items.find((x) => x.code === line.code)
+      if (qty > 0 && it && qty % it.lot !== 0)
+        return send(res, 422, {
+          detail: 'lotMultiple',
+          code: 'lotMultiple',
+          params: { lot: it.lot, unit: it.unit },
+        })
+      if (qty === 0) cancelled.add(idx)
+      parts.push(
+        qty === 0
+          ? `${idx + 1}行目 ${line.code} 取消`
+          : `${idx + 1}行目 ${line.code} ${line.qty} → ${qty}`,
+      )
+    }
+    if (cancelled.size >= target.lines.length)
+      return send(res, 422, { detail: 'adjustNoLinesLeft', code: 'adjustNoLinesLeft' })
+    for (const c of changes) {
+      const idx = Number(c.line) - 1
+      if (Number(c.qty) > 0) target.lines[idx] = { ...target.lines[idx], qty: Number(c.qty) }
+    }
+    target.lines = target.lines.filter((_, i) => !cancelled.has(i))
+    target.history.push(h(nowStamp(), 'adjusted', displayName(account), parts.join('; ')))
+    notifyOwner(target, `${target.no}: 数量を変更しました`, parts.join('; '))
+    return send(res, 200, withCsvState(target))
+  }
   const decision = /^\/approvals\/([^/]+)\/(return|reject)\/$/.exec(path)
   if (method === 'POST' && decision) {
     if (account.role !== 'approver') return send(res, 403, { detail: 'Only approvers can decide.' })
     const target = orders.find((o) => o.no === decodeURIComponent(decision[1]))
     if (!target) return send(res, 404, { detail: 'Not found.' })
     const reason = String(body.reason ?? '').trim()
-    if (!reason)
+    // CR-4: a return reason is optional; a rejection reason is required.
+    if (!reason && decision[2] === 'reject')
       return send(res, 422, {
         detail: 'decisionReasonRequired',
         code: 'decisionReasonRequired',
@@ -1239,8 +1344,8 @@ export async function handleMockRequest(req: MockRequest, res: MockResponse): Pr
     target.history.push(h(nowStamp(), target.status, displayName(account), reason))
     notifyOwner(
       target,
-      `${target.no} was ${target.status === '差し戻し' ? 'returned' : 'rejected'}`,
-      reason,
+      `${target.status === '差し戻し' ? '差し戻し' : '却下'} ${target.no}`,
+      `${target.no} は${target.status === '差し戻し' ? '差し戻されました' : '却下されました'}（理由: ${reason}）。`,
     )
     return send(res, 200, withCsvState(target))
   }
@@ -1253,14 +1358,24 @@ export async function handleMockRequest(req: MockRequest, res: MockResponse): Pr
   }
   if (path === '/sendlog/' && method === 'GET') {
     if (account.role === 'warehouse') return send(res, 403, { detail: 'Forbidden.' })
-    return send(res, 200, sendLog)
+    return send(res, 200, sendLog.map(listedEntry))
+  }
+  const csv = /^\/sendlog\/(\d+)\/csv\/$/.exec(path)
+  if (method === 'GET' && csv) {
+    if (account.role === 'warehouse') return send(res, 403, { detail: 'Forbidden.' })
+    const found = sendLog.find((e) => e.id === Number(csv[1]))
+    if (!found) return send(res, 404, { detail: 'Not found.', code: 'send.copy_not_found' })
+    res.statusCode = 200
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8')
+    res.end(found.csvText)
+    return
   }
   const retry = /^\/sendlog\/(\d+)\/retry\/$/.exec(path)
   if (method === 'POST' && retry) {
     if (account.role === 'warehouse') return send(res, 403, { detail: 'Forbidden.' })
     const source = sendLog.find((e) => e.id === Number(retry[1]))
     if (!source) return send(res, 404, { detail: 'Not found.' })
-    const entry: SendLogEntry = {
+    const entry: StoredSendLog = {
       ...source,
       id: nextLogId++,
       at: fullStamp(),
@@ -1268,7 +1383,7 @@ export async function handleMockRequest(req: MockRequest, res: MockResponse): Pr
       error: '',
     }
     sendLog.unshift(entry)
-    return send(res, 200, entry)
+    return send(res, 200, listedEntry(entry))
   }
 
   // Billing (approver and admin)
@@ -1301,5 +1416,54 @@ export async function handleMockRequest(req: MockRequest, res: MockResponse): Pr
       }
     })
     return send(res, 200, { month, rows })
+  }
+
+  // Reconciliation (CR-13): one row per order line, by submission month, warehouse and status.
+  if (method === 'GET' && path === '/reconciliation/') {
+    if (account.role === 'warehouse') return send(res, 403, { detail: 'Forbidden.' })
+    const from = url.searchParams.get('from') ?? '2026-11'
+    const to = url.searchParams.get('to') ?? from
+    const warehouse = url.searchParams.get('warehouse') ?? ''
+    const statuses = (url.searchParams.get('status') ?? '').split(',').filter(Boolean)
+    // Sample orders show their submission as "MM/DD HH:mm" (no year); the sample year is 2026.
+    const submittedOn = (o: Order): string => {
+      const m = /^(\d{2})\/(\d{2})/.exec(o.created)
+      return m ? `2026-${m[1]}-${m[2]}` : o.created
+    }
+    const rows = orders
+      .filter((o) => o.status !== '下書き')
+      .filter((o) => submittedOn(o).slice(0, 7) >= from && submittedOn(o).slice(0, 7) <= to)
+      .filter((o) => !warehouse || o.warehouseId === warehouse)
+      .filter((o) => statuses.length === 0 || statuses.includes(o.status))
+      .flatMap((o) => {
+        const w = warehouses.find((x) => x.id === o.warehouseId)
+        return o.lines.flatMap((line, index) => {
+          const it = items.find((x) => x.code === line.code)
+          if (!it || !w) return []
+          return [
+            {
+              orderNo: o.no,
+              warehouseCode: w.id,
+              warehouseName: w.name,
+              destinationCode: w.destinationCode,
+              submittedDate: submittedOn(o),
+              decidedDate: o.decided,
+              dueDate: o.due,
+              status: o.status,
+              proxy: o.proxy,
+              selfApproved: o.selfApproved,
+              lineNo: index + 1,
+              itemCode: it.code,
+              itemName: it.name,
+              unit: it.unit,
+              quantity: line.qty,
+              unitPrice: it.price,
+              amount: Math.round(it.price * line.qty),
+            },
+          ]
+        })
+      })
+      .sort((a, b) => a.orderNo.localeCompare(b.orderNo) || a.lineNo - b.lineNo)
+    return send(res, 200, rows)
   }
 }

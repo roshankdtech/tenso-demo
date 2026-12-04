@@ -2,7 +2,7 @@
 export type Role = 'warehouse' | 'approver' | 'admin'
 
 /** 下書き (draft), 進行中 (in progress), 差し戻し (returned), 決裁済 (approved), 却下 (rejected). */
-export type OrderStatus = '下書き' | '進行中' | '差し戻し' | '決裁済' | '却下'
+export type OrderStatus = '下書き' | '進行中' | '差し戻し' | '決裁済' | '却下' | '取消'
 
 export type BadgeTone = 'neutral' | 'info' | 'success' | 'warning' | 'danger'
 
@@ -17,6 +17,8 @@ export type User = {
   /** Display name, e.g. "足立倉庫 佐藤". */
   label: string
   mail: string
+  /** True while the person is still using the temporary password they were given; they must choose their own first. */
+  mustChangePassword: boolean
 }
 
 export type ItemCategory = '段ボール' | 'ラベル' | '袋類' | 'その他'
@@ -100,6 +102,8 @@ export type Account = {
   lastLogin: string
   passwordSet: boolean
   status: '有効' | '停止' | 'ロック中'
+  /** Only right after an account is created or its password is reset: the temporary password, shown once. */
+  temporaryPassword?: string
 }
 
 export type SendLogEntry = {
@@ -110,8 +114,6 @@ export type SendLogEntry = {
   warehouseName: string
   fileName: string
   lineCount: number
-  /** The CSV exactly as it was sent, kept on the system. */
-  csvText: string
   ok: boolean
   error: string
 }

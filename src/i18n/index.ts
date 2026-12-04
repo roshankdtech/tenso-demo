@@ -4,8 +4,8 @@ import { ja } from './ja'
 
 export type Locale = 'en' | 'ja'
 
-/** The language screens start in. Users can switch; the choice is remembered in this browser. */
-export const DEFAULT_LOCALE: Locale = 'en'
+/** The language screens start in (Japanese). Users can switch; the choice is remembered in this browser. */
+export const DEFAULT_LOCALE: Locale = 'ja'
 
 const STORAGE_KEY = 'tenso.locale'
 

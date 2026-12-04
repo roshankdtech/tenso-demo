@@ -1,12 +1,7 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
-import {
-  fetchCurrentUser,
-  login as requestLogin,
-  logout as requestLogout,
-  verifyCode,
-} from '@/api/auth'
-import type { LoginResult } from '@/api/auth'
+import { fetchCurrentUser, login as requestLogin, logout as requestLogout, verifyCode } from '@/api'
+import type { LoginResult } from '@/api'
 import type { Role, User } from '@/types'
 
 /** Where each role lands after logging in. */
@@ -70,5 +65,21 @@ export const useAuthStore = defineStore('auth', () => {
     restored.value = true
   }
 
-  return { user, isLoggedIn, role, restore, login, confirmCode, logout, clear, setUser }
+  /** Called once the person has chosen their own password. */
+  function passwordChosen(): void {
+    if (user.value) user.value = { ...user.value, mustChangePassword: false }
+  }
+
+  return {
+    user,
+    isLoggedIn,
+    role,
+    restore,
+    login,
+    confirmCode,
+    logout,
+    clear,
+    setUser,
+    passwordChosen,
+  }
 })

@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 import AppAlert from '@/components/ui/AppAlert.vue'
 import AppButton from '@/components/ui/AppButton.vue'
 import OrderTable from '@/components/OrderTable.vue'
-import { approveOrders } from '@/api/approvals'
+import { approveOrders } from '@/api'
 import { describeError } from '@/i18n/errors'
 import { useOrderList } from '@/composables/useOrderList'
 import { useToast } from '@/composables/useToast'
@@ -40,7 +40,10 @@ async function approveSelected(): Promise<void> {
     selected.value = []
     await reload()
   } catch (err) {
+    // A refusal can come after some orders were approved, so show the list as it is now.
     actionError.value = describeError(err, t, 'errors.unexpected')
+    selected.value = []
+    await reload()
   }
 }
 

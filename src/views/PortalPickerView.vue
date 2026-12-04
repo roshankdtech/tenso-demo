@@ -20,7 +20,7 @@ const portals: { role: Role; to: string }[] = [
 
 <template>
   <main
-    class="min-h-screen bg-gradient-to-br from-slate-700 via-slate-800 to-slate-900 text-slate-100"
+    class="login-page min-h-screen bg-gradient-to-br from-slate-700 via-slate-800 to-slate-900 text-slate-100"
   >
     <div class="mx-auto flex max-w-3xl flex-col gap-8 px-4 py-10">
       <div class="flex flex-wrap items-center justify-between gap-3">

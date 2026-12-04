@@ -1,8 +1,15 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
-import { approveOrders, getOrder, rejectOrder, returnOrder } from '@/api'
+import {
+  adjustOrderLines,
+  approveOrders,
+  cancelOrder,
+  getOrder,
+  rejectOrder,
+  returnOrder,
+} from '@/api'
 import AppAlert from '@/components/ui/AppAlert.vue'
 import AppBadge from '@/components/ui/AppBadge.vue'
 import AppButton from '@/components/ui/AppButton.vue'
@@ -37,9 +44,59 @@ const amount = computed(() => (order.value ? orderAmount(order.value.lines, mast
 const isApprover = computed(() => auth.role === 'approver')
 const isOwner = computed(() => order.value?.ownerId === auth.user?.id)
 const canDecide = computed(() => isApprover.value && order.value?.status === '進行中')
+
+// CR-5: quantities the approver is about to set, per line (0 cancels the line).
+const adjustQty = ref<number[]>([])
+const adjustError = ref('')
+watch(order, (o) => {
+  adjustQty.value = o ? o.lines.map((l) => l.qty) : []
+})
+const adjustChanges = computed(() =>
+  (order.value?.lines ?? [])
+    .map((l, i) => ({ line: i + 1, qty: Number(adjustQty.value[i] ?? l.qty), old: l.qty }))
+    .filter((c) => c.qty !== c.old),
+)
+
+async function saveAdjustments(): Promise<void> {
+  if (!order.value) return
+  adjustError.value = ''
+  busy.value = true
+  try {
+    order.value = await adjustOrderLines(
+      order.value.no,
+      adjustChanges.value.map((c) => ({ line: c.line, qty: c.qty })),
+    )
+    toast.show(t('detail.adjustSaved', { no: order.value.no }))
+  } catch (err) {
+    adjustError.value = describeError(err, t, 'errors.unexpected')
+  } finally {
+    busy.value = false
+  }
+}
 const canEdit = computed(
   () => auth.role === 'warehouse' && isOwner.value && order.value?.status === '差し戻し',
 )
+// CR-9: the requester cancels a request that is not yet approved.
+const canCancel = computed(
+  () =>
+    auth.role === 'warehouse' &&
+    isOwner.value &&
+    (order.value?.status === '進行中' || order.value?.status === '差し戻し'),
+)
+
+async function cancelRequest(): Promise<void> {
+  if (!order.value || !window.confirm(t('detail.cancelConfirm'))) return
+  busy.value = true
+  error.value = ''
+  try {
+    order.value = await cancelOrder(order.value.no)
+    toast.show(t('detail.cancelledToast', { no: order.value.no }))
+  } catch (err) {
+    error.value = describeError(err, t, 'errors.unexpected')
+  } finally {
+    busy.value = false
+  }
+}
 const notApprovedToCsv = computed(() => auth.role !== 'warehouse')
 const csvText = computed(() =>
   order.value ? csvFile(order.value, masters.items, masters.warehouses) : '',
@@ -82,9 +139,10 @@ async function approve(): Promise<void> {
 async function decideWithComment(kind: 'return' | 'reject'): Promise<void> {
   if (!order.value) return
   const text = comment.value.trim()
-  if (!text) {
+  // CR-4: a return reason is optional; a rejection reason is required.
+  if (!text && kind === 'reject') {
     commentError.value = t('detail.reasonRequired', {
-      action: kind === 'return' ? t('detail.return') : t('detail.reject'),
+      action: t('detail.reject'),
     })
     return
   }
@@ -343,6 +401,48 @@ const progress = computed(() => {
         </div>
       </div>
 
+      <div
+        v-if="canDecide && order.lines.length"
+        class="rounded-lg border border-slate-400 bg-white p-4 shadow-sm"
+      >
+        <h3 class="mb-1 font-bold">{{ t('detail.adjustTitle') }}</h3>
+        <p class="mb-2 text-sm text-slate-600">{{ t('detail.adjustHint') }}</p>
+        <table class="w-full text-sm">
+          <tbody>
+            <tr v-for="(line, index) in order.lines" :key="index">
+              <td class="px-2 py-1">{{ line.code }}</td>
+              <td class="px-2 py-1 text-right tabular-nums">
+                {{ t('detail.adjustCurrent') }} {{ line.qty.toLocaleString('ja-JP') }}
+              </td>
+              <td class="px-2 py-1">
+                <input
+                  v-model.number="adjustQty[index]"
+                  type="number"
+                  min="0"
+                  class="w-28 border border-slate-500 bg-white px-2 py-1"
+                  :aria-label="t('detail.adjustNew')"
+                />
+              </td>
+              <td class="px-2 py-1">
+                <AppButton variant="secondary" @click="adjustQty[index] = 0">
+                  {{ t('detail.adjustCancelLine') }}
+                </AppButton>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <p v-if="adjustError" class="mt-2 text-sm text-red-700">{{ adjustError }}</p>
+        <div class="mt-2 flex justify-end">
+          <AppButton
+            variant="accent"
+            :disabled="busy || adjustChanges.length === 0"
+            @click="saveAdjustments"
+          >
+            {{ t('detail.adjustSave') }}
+          </AppButton>
+        </div>
+      </div>
+
       <div class="rounded-lg border border-slate-400 bg-white p-4 shadow-sm">
         <h2 class="mb-3 border-b-2 border-green-700 pb-1 font-bold text-green-800">
           {{ t('detail.sectionApproval') }}
@@ -439,6 +539,11 @@ const progress = computed(() => {
         >
           <b>{{ t('detail.returnHintTitle') }}:</b> {{ t('detail.returnHint') }}
         </p>
+        <div v-if="canCancel" class="mt-4 flex justify-center">
+          <AppButton variant="secondary" @click="cancelRequest">{{
+            t('detail.cancelRequest')
+          }}</AppButton>
+        </div>
         <div v-if="canEdit" class="mt-4 flex justify-center">
           <AppButton variant="accent" @click="editOrder">{{ t('detail.editReturned') }}</AppButton>
         </div>

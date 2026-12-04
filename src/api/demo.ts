@@ -8,9 +8,3 @@ export async function listDemoAccounts(): Promise<DemoAccount[]> {
   const { data } = await apiClient.get<DemoAccount[]>('/auth/demo-accounts/')
   return data
 }
-
-/** Signs in as a sample account without a password. Mock API only. */
-export async function demoSignIn(username: string): Promise<User> {
-  const { data } = await apiClient.post<User>('/auth/demo-login/', { username })
-  return data
-}
