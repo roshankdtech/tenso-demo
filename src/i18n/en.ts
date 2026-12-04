@@ -3,7 +3,8 @@ import type { Messages } from './ja'
 /** English screen text. Same keys as ja.ts. */
 export const en: Messages = {
   common: {
-    appName: 'tenso Ordering and Approval System',
+    settings: 'Settings',
+    appName: 'Tenso Ordering and Approval System',
     logOut: 'Log out',
     changePassword: 'Change password',
     showPassword: 'Show password',
@@ -628,6 +629,13 @@ export const en: Messages = {
       'Status',
       'Action',
     ],
+    destinationTableCols: ['Destination', 'Address and phone', 'Hours and delivery', 'Codes', 'Shipping (JPY)', 'Accounts', 'Status', 'Actions'],
+    answerCodeShort: 'Answer',
+    customerCodeShort: 'Customer',
+    destStop: 'Stop ordering here',
+    destAllow: 'Allow ordering here',
+    destActionHelp:
+      'Edit details: change the name, address, codes, hours or shipping fee. Stop ordering here: the destination is no longer offered on the order form; existing orders stay. Allow ordering here: offers it again on the order form.',
     destinationCols: [
       'Destination code',
       'Warehouse',
@@ -641,6 +649,14 @@ export const en: Messages = {
       'Status',
       'Action',
     ],
+    userCols: ['Account', 'Role and warehouse', 'Email', 'Last log in', 'Password', 'Status', 'Actions'],
+    userEdit: 'Edit details',
+    userReissue: 'Issue new password',
+    userUnlock: 'Unlock account',
+    userStop: 'Stop access',
+    userAllow: 'Allow access',
+    userActionHelp:
+      'Edit details: change name, role, warehouse, email or status. Issue new password: makes a one-time password to hand to the person; they must change it at their next sign-in. Unlock account: for an ID locked after five wrong passwords. Stop access: the person cannot sign in until you allow access again.',
     accountCols: [
       'Login ID',
       'Name',

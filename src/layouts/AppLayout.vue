@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
 import { listOrders } from '@/api'
@@ -125,6 +125,32 @@ const { warning, secondsLeft, stayActive } = useIdleLogout(async () => {
   await router.push({ name: 'login', query: { reason: 'idle' } })
 })
 
+/** Settings in the header: opens Change password. Log out is a separate button beside it. */
+const menuOpen = ref(false)
+const userMenu = ref<HTMLElement | null>(null)
+
+function closeMenuOnOutsideClick(event: MouseEvent): void {
+  if (menuOpen.value && userMenu.value && !userMenu.value.contains(event.target as Node)) {
+    menuOpen.value = false
+  }
+}
+function closeMenuOnEscape(event: KeyboardEvent): void {
+  if (event.key === 'Escape') menuOpen.value = false
+}
+onMounted(() => {
+  document.addEventListener('click', closeMenuOnOutsideClick)
+  document.addEventListener('keydown', closeMenuOnEscape)
+})
+onBeforeUnmount(() => {
+  document.removeEventListener('click', closeMenuOnOutsideClick)
+  document.removeEventListener('keydown', closeMenuOnEscape)
+})
+
+function openPassword(): void {
+  menuOpen.value = false
+  void router.push('/password')
+}
+
 async function onLogout(): Promise<void> {
   await auth.logout()
   await router.push({ name: 'login' })
@@ -132,19 +158,69 @@ async function onLogout(): Promise<void> {
 </script>
 
 <template>
-  <div class="min-h-screen bg-slate-100 text-slate-900">
+  <div class="glass-app min-h-screen bg-slate-100 text-slate-900">
     <header class="border-b border-slate-700 bg-slate-900 text-slate-100 shadow print:hidden">
       <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-        <div>
-          <div class="text-xl font-bold">{{ t('common.appName') }}</div>
+        <div class="flex items-center gap-3">
+          <span
+            class="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-600 text-lg font-extrabold text-white"
+            aria-hidden="true"
+          >
+            T
+          </span>
+          <div class="text-xl font-extrabold tracking-wide">{{ t('common.appName') }}</div>
         </div>
         <div class="flex flex-wrap items-center gap-3">
           <LanguageSwitch />
-          <span class="text-base text-slate-200">{{ auth.user?.label }} ({{ roleName }})</span>
-          <AppButton variant="secondary" @click="router.push('/password')">{{
-            t('common.changePassword')
-          }}</AppButton>
-          <AppButton variant="secondary" @click="onLogout">{{ t('common.logOut') }}</AppButton>
+          <span class="flex items-center gap-2 text-base text-slate-200">
+            <svg
+              viewBox="0 0 24 24"
+              class="h-5 w-5 shrink-0"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="8" r="4" />
+              <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" stroke-linecap="round" />
+            </svg>
+            {{ auth.user?.label }} ({{ roleName }})
+          </span>
+          <div ref="userMenu" class="relative">
+            <button
+              id="settings-button"
+              type="button"
+              class="min-h-10 rounded border border-slate-400 bg-white px-4 py-1.5 text-base font-semibold text-slate-900 hover:bg-slate-100 focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-400"
+              aria-haspopup="menu"
+              :aria-expanded="menuOpen ? 'true' : 'false'"
+              aria-controls="settings-menu"
+              @click="menuOpen = !menuOpen"
+            >
+              {{ t('common.settings') }}
+            </button>
+            <div
+              v-if="menuOpen"
+              id="settings-menu"
+              role="menu"
+              class="absolute right-0 z-50 mt-2 flex w-60 flex-col gap-1 rounded-lg border border-slate-400 bg-white p-2 text-slate-900 shadow-lg"
+            >
+              <button
+                type="button"
+                role="menuitem"
+                class="min-h-12 rounded-md px-3 py-2 text-left text-lg font-semibold hover:bg-slate-100 focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-400"
+                @click="openPassword"
+              >
+                {{ t('common.changePassword') }}
+              </button>
+            </div>
+          </div>
+          <button
+            type="button"
+            class="min-h-10 rounded border border-slate-400 bg-slate-300 px-4 py-1.5 text-base font-semibold text-slate-900 hover:bg-slate-200 focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-400"
+            @click="onLogout"
+          >
+            {{ t('common.logOut') }}
+          </button>
         </div>
       </div>
     </header>

@@ -148,7 +148,7 @@ const maskedMail = computed(() => {
 
 <template>
   <main
-    class="login-page min-h-screen bg-gradient-to-br from-slate-700 via-slate-800 to-slate-900 text-slate-100"
+    class="glass-app login-page min-h-screen bg-gradient-to-br from-slate-700 via-slate-800 to-slate-900 text-slate-100"
   >
     <div class="mx-auto flex max-w-3xl flex-col gap-8 px-4 py-10">
       <div class="w-full max-w-md self-center">
@@ -158,9 +158,9 @@ const maskedMail = computed(() => {
               class="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-600 text-lg font-bold text-white"
               aria-hidden="true"
             >
-              t
+              T
             </span>
-            <span class="text-lg font-semibold">{{ t('common.appName') }}</span>
+            <span class="text-lg font-extrabold tracking-wide">{{ t('common.appName') }}</span>
           </div>
           <LanguageSwitch />
         </div>

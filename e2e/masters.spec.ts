@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { login, resetMock } from './helpers'
+import { login, logOut, resetMock } from './helpers'
 
 test.beforeEach(async ({ request }) => resetMock(request))
 
@@ -56,7 +56,7 @@ test('admin issues a temporary password once; the new person must choose their o
   await expect(issued).toHaveText(/^[A-Za-z0-9]{12}$/)
   const temporary = (await issued.textContent()) ?? ''
 
-  await page.getByRole('banner').getByRole('button', { name: 'Log out' }).click()
+  await logOut(page)
   await expect(page).toHaveURL(/\/login/)
   // The new person signs in with the temporary password, not the sample one.
   await login(page, 'kasukabe-test', temporary)

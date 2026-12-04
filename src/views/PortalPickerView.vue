@@ -20,7 +20,7 @@ const portals: { role: Role; to: string }[] = [
 
 <template>
   <main
-    class="login-page min-h-screen bg-gradient-to-br from-slate-700 via-slate-800 to-slate-900 text-slate-100"
+    class="glass-app login-page min-h-screen bg-gradient-to-br from-slate-700 via-slate-800 to-slate-900 text-slate-100"
   >
     <div class="mx-auto flex max-w-3xl flex-col gap-8 px-4 py-10">
       <div class="flex flex-wrap items-center justify-between gap-3">
@@ -29,9 +29,9 @@ const portals: { role: Role; to: string }[] = [
             class="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-600 text-lg font-bold text-white"
             aria-hidden="true"
           >
-            t
+            T
           </span>
-          <span class="text-lg font-semibold">{{ t('common.appName') }}</span>
+          <span class="text-lg font-extrabold tracking-wide">{{ t('common.appName') }}</span>
         </div>
         <LanguageSwitch />
       </div>
@@ -46,10 +46,10 @@ const portals: { role: Role; to: string }[] = [
             v-for="portal in portals"
             :key="portal.role"
             :to="portal.to"
-            class="flex flex-col items-center gap-4 rounded-xl border border-slate-400 bg-white p-6 text-center text-slate-900 shadow transition hover:border-blue-600 hover:bg-blue-50 focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-400"
+            class="group flex flex-col items-center gap-4 rounded-2xl border border-white/25 bg-white/10 p-6 text-center text-white shadow-xl backdrop-blur-xl transition duration-200 hover:-translate-y-1 hover:border-amber-300/70 hover:bg-white/15 focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-400"
           >
             <span
-              class="flex h-20 w-20 items-center justify-center rounded-2xl bg-blue-100 text-blue-800"
+              class="flex h-20 w-20 items-center justify-center rounded-2xl bg-blue-600/80 text-white shadow-lg ring-1 ring-white/30 group-hover:bg-blue-500"
               aria-hidden="true"
             >
               <!-- Warehouse: a building with a roof and a door -->
@@ -100,7 +100,7 @@ const portals: { role: Role; to: string }[] = [
               </svg>
             </span>
             <span class="text-xl font-bold">{{ t(`login.portal.${portal.role}.name`) }}</span>
-            <span class="text-sm text-slate-700">{{
+            <span class="text-sm text-slate-200">{{
               t(`login.portal.${portal.role}.description`)
             }}</span>
           </RouterLink>

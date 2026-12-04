@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { PASSWORD, login, resetMock } from './helpers'
+import { PASSWORD, login, logOut, openUserMenu, resetMock } from './helpers'
 
 test.beforeEach(async ({ request }) => resetMock(request))
 
@@ -58,7 +58,7 @@ test('admin lands on the send log and can open masters', async ({ page }) => {
 
 test('log out returns to login and blocks the pages again', async ({ page }) => {
   await login(page, 'adachi-sato')
-  await page.getByRole('button', { name: 'Log out' }).click()
+  await logOut(page)
   await expect(page).toHaveURL(/\/login$/)
   await page.goto('/orders')
   await expect(page).toHaveURL(/\/login\?redirect/)
@@ -121,7 +121,8 @@ test('an ID from another role is refused on a role log in page', async ({ page }
 
 test('a signed-in user can change their password', async ({ page }) => {
   await login(page, 'adachi-sato')
-  await page.getByRole('banner').getByRole('button', { name: 'Change password' }).click()
+  await openUserMenu(page)
+  await page.getByRole('menuitem', { name: 'Change password' }).click()
   await expect(page).toHaveURL(/\/password$/)
 
   await page.locator('#current-password').fill('wrong-one')

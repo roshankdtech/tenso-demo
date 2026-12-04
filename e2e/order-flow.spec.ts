@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { addSampleLines, chooseDestination, login, resetMock } from './helpers'
+import { addSampleLines, chooseDestination, login, logOut, resetMock } from './helpers'
 import ExcelJS from 'exceljs'
 
 test.beforeEach(async ({ request }) => resetMock(request))
@@ -22,7 +22,7 @@ test('warehouse submits an order, the approver approves it, and the CSV is sent'
   const row = page.locator('tbody tr', { hasText: '足立倉庫' }).first()
   await expect(row).toContainText('Awaiting approval')
 
-  await page.getByRole('button', { name: 'Log out' }).click()
+  await logOut(page)
   await expect(page).toHaveURL(/\/login$/)
   await login(page, 'tenso-takahashi')
   await expect(page).toHaveURL(/\/pending$/)
@@ -163,7 +163,7 @@ test('submitting an order records an email to the approver in the mail outbox', 
   await expect(
     page.getByRole('button', { name: /久門紙器工業への送信失敗 PO-2611-0028/ }),
   ).toBeVisible()
-  await page.getByRole('button', { name: 'Log out' }).click()
+  await logOut(page)
   await expect(page).toHaveURL(/\/login$/)
 
   await login(page, 'adachi-sato')
@@ -174,7 +174,7 @@ test('submitting an order records an email to the approver in the mail outbox', 
   await page.getByRole('button', { name: 'Submit request' }).click()
   await expect(page).toHaveURL(/\/orders$/)
 
-  await page.getByRole('button', { name: 'Log out' }).click()
+  await logOut(page)
   await expect(page).toHaveURL(/\/login$/)
   await login(page, 'tenso-takahashi')
   await page.getByRole('link', { name: 'Mail inbox' }).click()

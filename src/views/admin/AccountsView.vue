@@ -58,6 +58,10 @@ function statusLabel(status: Account['status']): string {
   return t('masters.locked')
 }
 
+/** Compact buttons for the account table. */
+const actionClass =
+  'whitespace-nowrap rounded border border-slate-500 bg-white px-2 py-1 text-left text-sm font-semibold text-slate-900 hover:bg-slate-100 focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-400'
+
 function roleLabel(role: Role): string {
   return t(`common.roles.${role}`)
 }
@@ -358,11 +362,11 @@ function saveCsv(): void {
     </div>
 
     <div class="overflow-x-auto rounded border border-slate-400 bg-white">
-      <table class="w-full min-w-[1100px] border-collapse text-sm">
+      <table class="w-full border-collapse text-sm">
         <thead class="bg-slate-100">
           <tr>
             <th
-              v-for="(head, index) in tm('masters.accountCols') as string[]"
+              v-for="(head, index) in tm('masters.userCols') as string[]"
               :key="index"
               class="border border-slate-300 px-2 py-2 text-left"
             >
@@ -376,23 +380,27 @@ function saveCsv(): void {
             :key="a.id"
             :class="a.status === '停止' ? 'text-slate-400' : ''"
           >
-            <td class="border border-slate-300 px-2 py-2 font-mono">
-              {{ a.id }}
-              <span v-if="isSelf(a.id)" class="text-xs text-slate-600">{{
-                t('masters.loggedInMark')
-              }}</span>
+            <td class="border border-slate-300 px-2 py-2">
+              <div class="font-mono font-bold">
+                {{ a.id }}
+                <span v-if="isSelf(a.id)" class="text-xs font-normal text-slate-600">{{
+                  t('masters.loggedInMark')
+                }}</span>
+              </div>
+              <div>{{ a.person }}</div>
             </td>
-            <td class="border border-slate-300 px-2 py-2 font-bold">{{ a.person }}</td>
-            <td class="border border-slate-300 px-2 py-2">{{ roleLabel(a.role) }}</td>
-            <td class="border border-slate-300 px-2 py-2">{{ warehouseName(a.warehouseId) }}</td>
-            <td class="border border-slate-300 px-2 py-2 font-mono text-xs">{{ a.mail }}</td>
-            <td class="border border-slate-300 px-2 py-2 tabular-nums">{{ a.lastLogin }}</td>
+            <td class="border border-slate-300 px-2 py-2">
+              <div>{{ roleLabel(a.role) }}</div>
+              <div class="text-xs text-slate-600">{{ warehouseName(a.warehouseId) }}</div>
+            </td>
+            <td class="border border-slate-300 px-2 py-2 font-mono text-xs break-all">{{ a.mail }}</td>
+            <td class="border border-slate-300 px-2 py-2 whitespace-nowrap tabular-nums">
+              {{ a.lastLogin }}
+            </td>
             <td class="border border-slate-300 px-2 py-2 text-xs">
               <span v-if="a.passwordSet">{{ t('masters.passwordSet') }}</span>
-              <span v-else class="font-bold text-orange-700">{{
-                t('masters.passwordWaiting')
-              }}</span>
-              <div v-if="a.role !== 'warehouse'">{{ t('masters.twoFactor') }}</div>
+              <span v-else class="font-bold text-orange-700">{{ t('masters.passwordWaiting') }}</span>
+              <div v-if="a.role !== 'warehouse'" class="text-slate-600">{{ t('masters.twoFactor') }}</div>
             </td>
             <td
               class="border border-slate-300 px-2 py-2 text-center font-bold"
@@ -400,24 +408,30 @@ function saveCsv(): void {
             >
               {{ statusLabel(a.status) }}
             </td>
-            <td class="border border-slate-300 px-2 py-2 text-center whitespace-nowrap">
-              <div class="flex flex-wrap justify-center gap-2">
-                <AppButton variant="secondary" @click="openEdit(a)">{{
-                  t('masters.edit')
-                }}</AppButton>
-                <AppButton variant="secondary" @click="resetPassword(a)">{{
-                  t('masters.resetPassword')
-                }}</AppButton>
-                <AppButton v-if="a.status === 'ロック中'" variant="accent" @click="unlock(a)">{{
-                  t('masters.unlock')
-                }}</AppButton>
-                <AppButton
+            <td class="border border-slate-300 px-2 py-2">
+              <div class="flex flex-col items-start gap-1">
+                <button type="button" :class="actionClass" @click="openEdit(a)">
+                  {{ t('masters.userEdit') }}
+                </button>
+                <button type="button" :class="actionClass" @click="resetPassword(a)">
+                  {{ t('masters.userReissue') }}
+                </button>
+                <button
+                  v-if="a.status === 'ロック中'"
+                  type="button"
+                  :class="actionClass"
+                  @click="unlock(a)"
+                >
+                  {{ t('masters.userUnlock') }}
+                </button>
+                <button
                   v-if="!isSelf(a.id) && a.status !== 'ロック中'"
-                  variant="secondary"
+                  type="button"
+                  :class="actionClass"
                   @click="toggle(a)"
                 >
-                  {{ a.status === '有効' ? t('masters.stop') : t('masters.resume') }}
-                </AppButton>
+                  {{ a.status === '有効' ? t('masters.userStop') : t('masters.userAllow') }}
+                </button>
               </div>
             </td>
           </tr>
@@ -425,6 +439,7 @@ function saveCsv(): void {
       </table>
     </div>
 
+    <p class="text-sm text-slate-700">{{ t('masters.userActionHelp') }}</p>
     <p class="text-sm text-slate-600">{{ t('masters.lockNote') }}</p>
     <div class="rounded border border-dashed border-amber-600 bg-amber-50 p-3 text-sm">
       <b>{{ t('masters.checkNote') }}</b> {{ t('masters.accountsCheck') }}

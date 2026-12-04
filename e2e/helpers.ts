@@ -102,6 +102,16 @@ export async function addSampleLines(page: Page): Promise<void> {
   await page.locator('#catalog-add-LB-TH1').click()
 }
 
+/** Opens Settings in the header (Change password). */
+export async function openUserMenu(page: Page): Promise<void> {
+  await page.locator('#settings-button').click()
+}
+
+/** Logs out with the Log out button in the header. */
+export async function logOut(page: Page): Promise<void> {
+  await page.getByRole('banner').getByRole('button', { name: 'Log out' }).click()
+}
+
 /** Which role's login page a sample account uses. */
 export function roleOf(username: string): 'warehouse' | 'approver' | 'admin' {
   if (username.startsWith('tenso')) return 'approver'

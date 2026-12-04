@@ -1,6 +1,7 @@
 /** Japanese screen text. The source of truth for the keys; en.ts must have the same keys. */
 export const ja = {
   common: {
+    settings: '設定',
     appName: 'tenso㈱様 発注承認システム',
     logOut: 'ログアウト',
     changePassword: 'パスワード変更',
@@ -603,6 +604,13 @@ export const ja = {
       '状態',
       '操作',
     ],
+    destinationTableCols: ['届け先', '住所・電話', '受付時間・納品', 'コード', '送料（円）', 'ID数', '状態', '操作'],
+    answerCodeShort: 'アンサー',
+    customerCodeShort: '得意先',
+    destStop: '発注を止める',
+    destAllow: '発注を再開する',
+    destActionHelp:
+      '詳細を編集：名称・住所・コード・受付時間・送料を変更します。発注を止める：発注画面に出なくなります（既存の発注はそのまま残ります）。発注を再開する：発注画面に再び出します。',
     destinationCols: [
       '届け先コード',
       '倉庫名',
@@ -616,6 +624,14 @@ export const ja = {
       '状態',
       '操作',
     ],
+    userCols: ['アカウント', '役割・倉庫', 'メール', '最終ログイン', 'パスワード', '状態', '操作'],
+    userEdit: '詳細を編集',
+    userReissue: '新しいパスワードを発行',
+    userUnlock: 'ロックを解除',
+    userStop: '利用を止める',
+    userAllow: '利用を再開する',
+    userActionHelp:
+      '詳細を編集：氏名・役割・倉庫・メール・状態を変更します。新しいパスワードを発行：本人に渡す一度限りのパスワードを作ります（本人は次回ログイン時に変更します）。ロックを解除：パスワードを5回間違えてロックされたIDを使えるようにします。利用を止める：再開するまで本人はログインできません。',
     accountCols: [
       'ログインID',
       '氏名',

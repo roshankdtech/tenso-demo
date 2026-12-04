@@ -17,3 +17,53 @@ html:lang(ja) {
   font-size: 1rem;
   line-height: 1.5rem;
 }
+
+/* Glass look: translucent panels with blur over a soft blue and amber glow.
+   Colours are the app's own (slate, blue, amber). Applies only inside .glass-app. */
+.glass-app {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 12% 18%, rgba(37, 99, 235, 0.28), transparent 38%),
+    radial-gradient(circle at 88% 12%, rgba(251, 191, 36, 0.22), transparent 34%),
+    radial-gradient(circle at 60% 92%, rgba(59, 130, 246, 0.18), transparent 40%),
+    linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%);
+  background-attachment: fixed;
+}
+.glass-app header.bg-slate-900 {
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom-color: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 8px 32px rgba(15, 23, 42, 0.18);
+}
+.glass-app .bg-white {
+  background-color: rgba(255, 255, 255, 0.58);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-color: rgba(255, 255, 255, 0.7);
+  box-shadow: 0 8px 32px rgba(15, 23, 42, 0.1);
+}
+.glass-app .bg-white.shadow-lg {
+  background-color: rgba(255, 255, 255, 0.92);
+}
+.glass-app .bg-slate-100,
+.glass-app .bg-slate-50 {
+  background-color: rgba(255, 255, 255, 0.4);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.glass-app .bg-amber-50 {
+  background-color: rgba(254, 243, 199, 0.55);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.glass-app .bg-blue-100 {
+  background-color: rgba(219, 234, 254, 0.6);
+}
+/* Dark sign-in pages: a deep slate base with the same glow. */
+.glass-app.login-page {
+  background:
+    radial-gradient(circle at 15% 15%, rgba(37, 99, 235, 0.35), transparent 40%),
+    radial-gradient(circle at 85% 20%, rgba(251, 191, 36, 0.14), transparent 35%),
+    linear-gradient(160deg, #334155 0%, #1e293b 55%, #0f172a 100%);
+}

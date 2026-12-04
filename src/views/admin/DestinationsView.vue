@@ -34,6 +34,10 @@ const errors = reactive<Record<string, string>>({})
 const accounts = ref<Account[]>([])
 
 /** Active sign-in IDs per warehouse, shown in the ID数 column. */
+/** Compact buttons for the destination table. */
+const actionClass =
+  'whitespace-nowrap rounded border border-slate-500 bg-white px-2 py-1 text-left text-sm font-semibold text-slate-900 hover:bg-slate-100 focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-400'
+
 function idCount(warehouseId: string): number {
   return accounts.value.filter((a) => a.warehouseId === warehouseId && a.status === '有効').length
 }
@@ -302,11 +306,11 @@ function saveCsv(): void {
     </div>
 
     <div class="overflow-x-auto rounded border border-slate-400 bg-white">
-      <table class="w-full min-w-[1100px] border-collapse text-sm">
+      <table class="w-full border-collapse text-sm">
         <thead class="bg-slate-100">
           <tr>
             <th
-              v-for="(head, index) in tm('masters.destinationCols') as string[]"
+              v-for="(head, index) in tm('masters.destinationTableCols') as string[]"
               :key="index"
               class="border border-slate-300 px-2 py-2 text-left"
             >
@@ -316,16 +320,23 @@ function saveCsv(): void {
         </thead>
         <tbody>
           <tr v-for="w in masters.warehouses" :key="w.id" :class="w.active ? '' : 'text-slate-400'">
-            <td class="border border-slate-300 px-2 py-2 font-mono">{{ w.destinationCode }}</td>
-            <td class="border border-slate-300 px-2 py-2 font-bold">{{ w.name }}</td>
-            <td class="border border-slate-300 px-2 py-2 text-xs">
-              {{ w.address }}<br />{{ w.phone }}
+            <td class="border border-slate-300 px-2 py-2">
+              <div class="font-mono text-xs">{{ w.destinationCode }}</div>
+              <div class="font-bold">{{ w.name }}</div>
             </td>
-            <td class="border border-slate-300 px-2 py-2">{{ w.receivingHours }}</td>
-            <td class="border border-slate-300 px-2 py-2 text-xs">{{ w.deliveryConditions }}</td>
-            <td class="border border-slate-300 px-2 py-2 font-mono">{{ w.answerCode || '―' }}</td>
-            <td class="border border-slate-300 px-2 py-2 font-mono">{{ w.customerCode }}</td>
-            <td class="border border-slate-300 px-2 py-2 text-right tabular-nums">
+            <td class="border border-slate-300 px-2 py-2 text-xs">
+              <div>{{ w.address }}</div>
+              <div class="text-slate-600">{{ w.phone }}</div>
+            </td>
+            <td class="border border-slate-300 px-2 py-2 text-xs">
+              <div>{{ w.receivingHours }}</div>
+              <div class="text-slate-600">{{ w.deliveryConditions }}</div>
+            </td>
+            <td class="border border-slate-300 px-2 py-2 font-mono text-xs">
+              <div>{{ t('masters.answerCodeShort') }} {{ w.answerCode || '―' }}</div>
+              <div>{{ t('masters.customerCodeShort') }} {{ w.customerCode }}</div>
+            </td>
+            <td class="border border-slate-300 px-2 py-2 text-right tabular-nums whitespace-nowrap">
               {{ yen(w.shippingFee) }}
             </td>
             <td class="border border-slate-300 px-2 py-2 text-center">{{ idCount(w.id) }}</td>
@@ -335,20 +346,22 @@ function saveCsv(): void {
             >
               {{ w.active ? t('masters.activeStatus') : t('masters.stoppedStatus') }}
             </td>
-            <td class="border border-slate-300 px-2 py-2 text-center whitespace-nowrap">
-              <div class="flex justify-center gap-2">
-                <AppButton variant="secondary" @click="openEdit(w)">{{
-                  t('masters.edit')
-                }}</AppButton>
-                <AppButton variant="secondary" @click="toggle(w)">
-                  {{ w.active ? t('masters.stop') : t('masters.resume') }}
-                </AppButton>
+            <td class="border border-slate-300 px-2 py-2">
+              <div class="flex flex-col items-start gap-1">
+                <button type="button" :class="actionClass" @click="openEdit(w)">
+                  {{ t('masters.userEdit') }}
+                </button>
+                <button type="button" :class="actionClass" @click="toggle(w)">
+                  {{ w.active ? t('masters.destStop') : t('masters.destAllow') }}
+                </button>
               </div>
             </td>
           </tr>
         </tbody>
       </table>
     </div>
+
+    <p class="text-sm text-slate-700">{{ t('masters.destActionHelp') }}</p>
 
     <div class="rounded border border-dashed border-amber-600 bg-amber-50 p-3 text-sm">
       <b>{{ t('masters.checkNote') }}</b> {{ t('masters.destinationsCheck') }}
