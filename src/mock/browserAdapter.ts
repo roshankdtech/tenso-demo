@@ -2,8 +2,35 @@ import { AxiosError } from 'axios'
 import type { AxiosAdapter, AxiosResponse, InternalAxiosRequestConfig } from 'axios'
 import { createMockResponse, handleMockRequest } from './handler'
 
-/** Cookies set by the mock (the session), kept for this page only. */
-const cookies: Record<string, string> = {}
+/** Cookies set by the mock (the sign-in). Kept in session storage: each tab signs in on its own. */
+const COOKIE_KEY = 'tenso.demo.cookies.v1'
+
+function cookieStorage(): Storage | null {
+  try {
+    return (globalThis as { sessionStorage?: Storage }).sessionStorage ?? null
+  } catch {
+    return null
+  }
+}
+
+function loadCookies(): Record<string, string> {
+  try {
+    const raw = cookieStorage()?.getItem(COOKIE_KEY)
+    return raw ? (JSON.parse(raw) as Record<string, string>) : {}
+  } catch {
+    return {}
+  }
+}
+
+const cookies: Record<string, string> = loadCookies()
+
+function saveCookies(): void {
+  try {
+    cookieStorage()?.setItem(COOKIE_KEY, JSON.stringify(cookies))
+  } catch {
+    // Storage blocked: the sign-in lasts for this page only.
+  }
+}
 
 function queryOf(params: unknown): string {
   if (!params || typeof params !== 'object') return ''
@@ -22,6 +49,7 @@ function rememberCookie(setCookie: string): void {
   const value = pair.slice(index + 1)
   if (attributes.some((a) => a.trim() === 'Max-Age=0')) delete cookies[name]
   else cookies[name] = value
+  saveCookies()
 }
 
 /** Answers axios requests from the in-browser mock, in place of the network (demo build only). */

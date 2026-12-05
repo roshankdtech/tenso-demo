@@ -878,7 +878,7 @@ function problemBody(problem: Problem): {
  * Handles one /api request. `req.url` must be the path without the /api prefix
  * (Vite's middleware strips it; the standalone demo server strips it too).
  */
-export async function handleMockRequest(req: MockRequest, res: MockResponse): Promise<void> {
+async function routeMockRequest(req: MockRequest, res: MockResponse): Promise<void> {
   const url = new URL(req.url, 'http://mock.local')
   // Paths are matched with a trailing slash, like the Django API routes.
   const path = url.pathname.endsWith('/') ? url.pathname : `${url.pathname}/`
@@ -1466,4 +1466,90 @@ export async function handleMockRequest(req: MockRequest, res: MockResponse): Pr
       .sort((a, b) => a.orderNo.localeCompare(b.orderNo) || a.lineNo - b.lineNo)
     return send(res, 200, rows)
   }
+}
+
+// ----- saved demo state -----
+// The demo keeps its data in this browser's local storage, so a reload or a second tab
+// in the same browser sees the same orders, mail and sign-ins. Other computers start from
+// the sample data.
+
+const STORAGE_KEY = 'tenso.demo.state.v1'
+
+type SavedState = {
+  items: Item[]
+  warehouses: Warehouse[]
+  accounts: StoredAccount[]
+  orders: Order[]
+  sendLog: StoredSendLog[]
+  outbox: MailMessage[]
+  nextMailId: number
+  nextLogId: number
+  nextOrderSeq: number
+  sessions: [string, string][]
+  failedLogins: [string, number][]
+}
+
+function savedStorage(): Storage | null {
+  try {
+    return (globalThis as { localStorage?: Storage }).localStorage ?? null
+  } catch {
+    return null
+  }
+}
+
+function saveState(): void {
+  const storage = savedStorage()
+  if (!storage) return
+  const state: SavedState = {
+    items,
+    warehouses,
+    accounts,
+    orders,
+    sendLog,
+    outbox,
+    nextMailId,
+    nextLogId,
+    nextOrderSeq,
+    sessions: [...sessions],
+    failedLogins: [...failedLogins],
+  }
+  try {
+    storage.setItem(STORAGE_KEY, JSON.stringify(state))
+  } catch {
+    // Storage full or blocked: the demo keeps working in memory for this visit.
+  }
+}
+
+function loadState(): void {
+  const storage = savedStorage()
+  if (!storage) return
+  let saved: SavedState
+  try {
+    const raw = storage.getItem(STORAGE_KEY)
+    if (!raw) return
+    saved = JSON.parse(raw) as SavedState
+  } catch {
+    return // Unreadable: start from the sample data.
+  }
+  items.splice(0, items.length, ...saved.items)
+  warehouses.splice(0, warehouses.length, ...saved.warehouses)
+  accounts.splice(0, accounts.length, ...saved.accounts)
+  orders.splice(0, orders.length, ...saved.orders)
+  sendLog.splice(0, sendLog.length, ...saved.sendLog)
+  outbox.splice(0, outbox.length, ...saved.outbox)
+  nextMailId = saved.nextMailId
+  nextLogId = saved.nextLogId
+  nextOrderSeq = saved.nextOrderSeq
+  sessions.clear()
+  for (const [id, accountId] of saved.sessions) sessions.set(id, accountId)
+  failedLogins.clear()
+  for (const [login, count] of saved.failedLogins) failedLogins.set(login, count)
+}
+
+loadState()
+
+/** Handles one demo request, then saves any change so the next page load sees it. */
+export async function handleMockRequest(req: MockRequest, res: MockResponse): Promise<void> {
+  await routeMockRequest(req, res)
+  if (req.method.toUpperCase() !== 'GET') saveState()
 }
