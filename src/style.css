@@ -35,8 +35,9 @@ html:lang(ja) {
 .theme-tenso .hover\:bg-slate-700:hover {
   background-color: #7a1626;
 }
+/* Header and side menu share one maroon, so they read as a single unit. */
 .theme-tenso header.bg-slate-900 {
-  border-bottom-color: #7a1626;
+  border-bottom-color: #5c1a22;
 }
 /* The main action in the side menu (New request / Proxy request): cream, so it stands out from the maroon menu. */
 .theme-tenso nav .bg-blue-600 {

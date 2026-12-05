@@ -160,7 +160,7 @@ async function onLogout(): Promise<void> {
 <template>
   <div class="theme-tenso">
     <header
-      class="sticky top-0 z-20 border-b border-slate-700 bg-slate-900 text-slate-100 shadow print:hidden"
+      class="sticky top-0 z-20 border-b border-slate-700 bg-slate-900 text-slate-100 print:hidden"
     >
       <div class="flex w-full flex-wrap items-center justify-between gap-3 px-4 py-3 md:px-6">
         <div class="flex items-center gap-3">
@@ -227,10 +227,10 @@ async function onLogout(): Promise<void> {
       </div>
     </header>
 
-    <div class="flex w-full flex-col gap-6 px-4 py-6 md:flex-row md:gap-6 md:px-6 md:py-0">
+    <div class="flex w-full flex-col md:flex-row">
       <nav
         :aria-label="t('common.menu')"
-        class="w-full shrink-0 rounded-lg bg-slate-800 p-3 text-slate-100 shadow md:sticky md:top-[65px] md:h-[calc(100vh-65px)] md:w-56 md:overflow-y-auto print:hidden"
+        class="mx-4 mt-4 shrink-0 bg-slate-800 p-3 text-slate-100 md:sticky md:top-[65px] md:m-0 md:h-[calc(100vh-65px)] md:w-56 md:overflow-y-auto md:pl-9 print:hidden"
       >
         <div v-for="(group, index) in menu" :key="index" class="mb-6 flex flex-col gap-2">
           <RouterLink
@@ -277,7 +277,7 @@ async function onLogout(): Promise<void> {
         </div>
       </nav>
 
-      <main class="min-w-0 flex-1 md:py-6">
+      <main class="min-w-0 flex-1 px-4 py-6 md:px-6">
         <RouterView />
       </main>
     </div>
