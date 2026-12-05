@@ -488,11 +488,16 @@ const progress = computed(() => {
                       {{ commentError }}
                     </p>
                     <div class="flex flex-wrap justify-center gap-2">
-                      <AppButton variant="accent" :disabled="busy" @click="approve">{{
-                        t('detail.approve')
-                      }}</AppButton>
+                      <AppButton
+                        variant="success"
+                        compact
+                        :disabled="busy"
+                        @click="approve"
+                        >{{ t('detail.approve') }}</AppButton
+                      >
                       <AppButton
                         variant="secondary"
+                        compact
                         :disabled="busy"
                         @click="decideWithComment('return')"
                       >
@@ -500,6 +505,7 @@ const progress = computed(() => {
                       </AppButton>
                       <AppButton
                         variant="danger"
+                        compact
                         :disabled="busy"
                         @click="decideWithComment('reject')"
                       >

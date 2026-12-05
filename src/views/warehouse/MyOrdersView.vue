@@ -68,11 +68,12 @@ const proxyOrders = computed(() => orders.value.filter((o) => o.proxy))
         <AppInput
           id="search"
           v-model="search"
+          compact
           :label="t('common.search')"
           :placeholder="t('list.searchPlaceholder')"
         />
-        <AppDatePicker id="delivery-from" v-model="deliveryFrom" :label="t('list.deliveryFrom')" />
-        <AppDatePicker id="delivery-to" v-model="deliveryTo" :label="t('list.deliveryTo')" />
+        <AppDatePicker id="delivery-from" v-model="deliveryFrom" compact :label="t('list.deliveryFrom')" />
+        <AppDatePicker id="delivery-to" v-model="deliveryTo" compact :label="t('list.deliveryTo')" />
       </div>
     </div>
 

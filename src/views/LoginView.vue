@@ -148,7 +148,7 @@ const maskedMail = computed(() => {
 
 <template>
   <main
-    class="glass-app login-page min-h-screen bg-gradient-to-br from-slate-700 via-slate-800 to-slate-900 text-slate-100"
+    class="theme-tenso login-page"
   >
     <div class="mx-auto flex max-w-3xl flex-col gap-8 px-4 py-10">
       <div class="w-full max-w-md self-center">
@@ -235,7 +235,7 @@ const maskedMail = computed(() => {
         <div class="mt-4 flex items-center gap-2">
           <button
             type="button"
-            class="flex h-9 w-9 items-center justify-center rounded-full border border-slate-500 bg-slate-800 text-lg hover:bg-slate-700 focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-400"
+            class="flex h-9 w-9 items-center justify-center rounded-full border border-[#cfc2b8] bg-[#fbf7f4] text-lg hover:bg-[#f6f1ec] focus:outline-none"
             :aria-expanded="openPanel === 'safety'"
             :aria-label="t('login.safetyTitle')"
             :title="t('login.safetyTitle')"
@@ -246,7 +246,7 @@ const maskedMail = computed(() => {
           <button
             v-if="enabled && roleAccounts.length"
             type="button"
-            class="flex h-9 w-9 items-center justify-center rounded-full border border-slate-500 bg-slate-800 text-lg hover:bg-slate-700 focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-400"
+            class="flex h-9 w-9 items-center justify-center rounded-full border border-[#cfc2b8] bg-[#fbf7f4] text-lg hover:bg-[#f6f1ec] focus:outline-none"
             :aria-expanded="openPanel === 'samples'"
             :aria-label="t('login.sampleAccounts')"
             :title="t('login.sampleAccounts')"
@@ -257,7 +257,7 @@ const maskedMail = computed(() => {
         </div>
         <div
           v-if="openPanel === 'safety'"
-          class="mt-3 rounded border border-slate-600 bg-slate-800/70 p-4 text-sm text-slate-200"
+          class="mt-3 rounded border border-[#cfc2b8] bg-[#fbf7f4] p-4 text-sm text-[#2a1d1a]"
         >
           <p class="mb-2 font-bold">{{ t('login.safetyTitle') }}</p>
           <ul class="list-disc space-y-1 pl-5">

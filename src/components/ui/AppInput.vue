@@ -15,6 +15,8 @@ const props = withDefaults(
     disabled?: boolean
     placeholder?: string
     inputmode?: 'numeric' | 'decimal' | 'text'
+    /** Smaller label and field, for filter bars. */
+    compact?: boolean
   }>(),
   {
     type: 'text',
@@ -25,6 +27,7 @@ const props = withDefaults(
     disabled: false,
     placeholder: undefined,
     inputmode: undefined,
+    compact: false,
   },
 )
 
@@ -38,12 +41,13 @@ const inputType = computed(() =>
   props.showToggle && props.type === 'password' && revealed.value ? 'text' : props.type,
 )
 
-const labelClass = computed(() =>
-  props.dark ? 'text-sm font-semibold text-slate-200' : 'text-lg font-semibold',
-)
+const labelClass = computed(() => {
+  if (props.dark) return 'text-sm font-semibold text-slate-200'
+  return props.compact ? 'text-sm font-semibold' : 'text-lg font-semibold'
+})
 const inputClass = computed(() => {
-  const base =
-    'min-h-12 w-full rounded-md border-2 px-3 py-2 text-lg focus:outline-none focus-visible:ring-4'
+  const size = props.compact ? 'min-h-9 px-2 py-1 text-sm' : 'min-h-12 px-3 py-2 text-lg'
+  const base = `${size} w-full rounded-md border-2 focus:outline-none focus-visible:ring-4`
   if (props.dark) {
     const border = props.error ? 'border-red-400' : 'border-slate-600'
     return `${base} bg-slate-900 text-slate-100 placeholder:text-slate-500 focus-visible:ring-blue-400 ${border}`

@@ -39,5 +39,6 @@ export const listSendLog = impl.listSendLog
 export const retrySend = impl.retrySend
 export const getSendLogCsv = impl.getSendLogCsv
 export const getBilling = impl.getBilling
+export const getBillingExcel = impl.getBillingExcel
 export const getReconciliation = impl.getReconciliation
 export const listMailOutbox = impl.listMailOutbox

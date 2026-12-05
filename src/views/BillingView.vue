@@ -4,13 +4,15 @@ import { useI18n } from 'vue-i18n'
 import AppAlert from '@/components/ui/AppAlert.vue'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppDatePicker from '@/components/ui/AppDatePicker.vue'
-import { getBilling } from '@/api'
+import { getBilling, getBillingExcel } from '@/api'
 import type { BillingMonth } from '@/api'
 import { describeError } from '@/i18n/errors'
 import type { BillingRow } from '@/types'
-import { downloadText, yen } from '@/utils/download'
+import { downloadBlob, downloadText, yen } from '@/utils/download'
 
 const { t, tm } = useI18n()
+/** The Excel statement is produced by the Supabase backend; the demo has no such backend. */
+const isSupabase = import.meta.env.VITE_BACKEND === 'supabase'
 const month = ref('2026-11')
 const data = ref<BillingMonth | null>(null)
 const error = ref('')
@@ -79,6 +81,17 @@ function saveCsv(): void {
   ]
   downloadText(`請求明細_${month.value}_倉庫別.csv`, lines.join('\r\n') + '\r\n')
 }
+
+/** The statement as Excel: a summary sheet and one sheet per warehouse (made by the backend). */
+async function saveExcel(): Promise<void> {
+  error.value = ''
+  try {
+    const blob = await getBillingExcel(month.value)
+    downloadBlob(`請求明細_${month.value}_倉庫別.xlsx`, blob)
+  } catch (err) {
+    error.value = describeError(err, t, 'errors.unexpected')
+  }
+}
 </script>
 
 <template>
@@ -99,6 +112,12 @@ function saveCsv(): void {
       <AppButton variant="secondary" :disabled="!data" @click="saveCsv">{{
         t('billing.saveCsv')
       }}</AppButton>
+      <AppButton
+        v-if="isSupabase"
+        variant="accent"
+        :disabled="!data"
+        @click="saveExcel"
+      >{{ t('billing.saveExcel') }}</AppButton>
     </div>
 
     <p v-if="loading" class="text-slate-600">{{ t('common.loading') }}</p>

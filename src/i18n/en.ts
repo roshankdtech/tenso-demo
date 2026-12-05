@@ -556,6 +556,7 @@ export const en: Messages = {
     issuer:
       'Issued by Kumon Shiki Kogyo to tenso. One invoice covers all five warehouses, with a detail statement for each.',
     saveCsv: '⬇ Save statement by warehouse (CSV)',
+    saveExcel: '⬇ Save statement by warehouse (Excel)',
     cols: [
       'Warehouse',
       'Destination code',

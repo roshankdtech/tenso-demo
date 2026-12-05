@@ -20,7 +20,7 @@ const portals: { role: Role; to: string }[] = [
 
 <template>
   <main
-    class="glass-app login-page min-h-screen bg-gradient-to-br from-slate-700 via-slate-800 to-slate-900 text-slate-100"
+    class="theme-tenso login-page"
   >
     <div class="mx-auto flex max-w-3xl flex-col gap-8 px-4 py-10">
       <div class="flex flex-wrap items-center justify-between gap-3">
@@ -46,10 +46,10 @@ const portals: { role: Role; to: string }[] = [
             v-for="portal in portals"
             :key="portal.role"
             :to="portal.to"
-            class="group flex flex-col items-center gap-4 rounded-2xl border border-white/25 bg-white/10 p-6 text-center text-white shadow-xl backdrop-blur-xl transition duration-200 hover:-translate-y-1 hover:border-amber-300/70 hover:bg-white/15 focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-400"
+            class="flex flex-col gap-5 rounded-md border border-t-[3px] border-[#cfc2b8] border-t-[#9b1c31] bg-[#f6f1ec] p-6 text-left text-[#2a1d1a] transition hover:border-[#9b1c31] hover:bg-[#efe6df]"
           >
             <span
-              class="flex h-20 w-20 items-center justify-center rounded-2xl bg-blue-600/80 text-white shadow-lg ring-1 ring-white/30 group-hover:bg-blue-500"
+              class="flex h-11 w-11 items-center justify-center rounded bg-[#9b1c31] text-[#fbf7f4]"
               aria-hidden="true"
             >
               <!-- Warehouse: a building with a roof and a door -->
@@ -62,7 +62,7 @@ const portals: { role: Role; to: string }[] = [
                 stroke-width="1.8"
                 stroke-linecap="round"
                 stroke-linejoin="round"
-                class="h-10 w-10"
+                class="h-6 w-6"
               >
                 <path d="M3 10.5 12 4l9 6.5" />
                 <path d="M5 9.5V20h14V9.5" />
@@ -78,7 +78,7 @@ const portals: { role: Role; to: string }[] = [
                 stroke-width="1.8"
                 stroke-linecap="round"
                 stroke-linejoin="round"
-                class="h-10 w-10"
+                class="h-6 w-6"
               >
                 <path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6L12 3Z" />
                 <path d="m9 12 2 2 4-4" />
@@ -93,7 +93,7 @@ const portals: { role: Role; to: string }[] = [
                 stroke-width="1.8"
                 stroke-linecap="round"
                 stroke-linejoin="round"
-                class="h-10 w-10"
+                class="h-6 w-6"
               >
                 <circle cx="8" cy="15" r="4" />
                 <path d="M10.85 12.15 19 4M18 5l2 2M15 8l2 2" />

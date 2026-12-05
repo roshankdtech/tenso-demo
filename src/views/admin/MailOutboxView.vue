@@ -9,8 +9,26 @@ import type { MailMessage } from '@/api'
 const { t } = useI18n()
 const mail = useMailbox(5000)
 
-/** Messages that were new when this page opened are highlighted for this visit. */
+/** Messages that were new when this page opened. */
 const seenAtOpen = mail.seenId.value
+
+/** Ids highlighted as new: unread at open, or arrived during this visit. Removed once opened. */
+const highlighted = ref<Set<number>>(new Set())
+const known = new Set<number>()
+let firstLoad = true
+
+// The list counts as read as soon as it shows; the highlight is what remains to be opened.
+watch(mail.messages, (list) => {
+  const next = new Set(highlighted.value)
+  for (const m of list) {
+    if (known.has(m.id)) continue
+    known.add(m.id)
+    if (!firstLoad || m.id > seenAtOpen) next.add(m.id)
+  }
+  firstLoad = false
+  highlighted.value = next
+  mail.markAllRead()
+})
 
 /** The message open in the detail view, or null for the list. */
 const openId = ref<number | null>(null)
@@ -18,11 +36,13 @@ const openMessage = computed<MailMessage | null>(
   () => mail.messages.value.find((m) => m.id === openId.value) ?? null,
 )
 
-// Anything that arrives while the page is open is read straight away.
-watch(mail.messages, () => mail.markAllRead())
-
 function open(message: MailMessage): void {
   openId.value = message.id
+  if (highlighted.value.has(message.id)) {
+    const next = new Set(highlighted.value)
+    next.delete(message.id)
+    highlighted.value = next
+  }
 }
 
 function back(): void {
@@ -30,7 +50,7 @@ function back(): void {
 }
 
 function isNew(message: MailMessage): boolean {
-  return message.id > seenAtOpen
+  return highlighted.value.has(message.id)
 }
 </script>
 

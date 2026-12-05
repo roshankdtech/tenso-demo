@@ -13,8 +13,10 @@ const props = withDefaults(
     mode?: 'date' | 'month'
     error?: string
     required?: boolean
+    /** Smaller label and field, for filter bars. */
+    compact?: boolean
   }>(),
-  { mode: 'date', error: '', required: false },
+  { mode: 'date', error: '', required: false, compact: false },
 )
 
 const model = defineModel<string>({ default: '' })
@@ -167,7 +169,7 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', onDocumentPointe
 
 <template>
   <div ref="root" class="flex flex-col gap-1.5" @keydown.esc="open = false">
-    <label :for="id" class="text-lg font-semibold">
+    <label :for="id" :class="compact ? 'text-sm font-semibold' : 'text-lg font-semibold'">
       {{ label }}<span v-if="required" aria-hidden="true"> *</span>
     </label>
 
@@ -181,8 +183,11 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', onDocumentPointe
         :required="required"
         :aria-invalid="error ? 'true' : undefined"
         :aria-describedby="error ? errorId : undefined"
-        class="min-h-12 w-full rounded-md border-2 py-2 pl-3 pr-12 text-lg focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-400"
-        :class="error ? 'border-red-800' : 'border-slate-500'"
+        class="w-full rounded-md border-2 pl-3 pr-12 focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-400"
+        :class="[
+          compact ? 'min-h-9 py-1 text-sm' : 'min-h-12 py-2 text-lg',
+          error ? 'border-red-800' : 'border-slate-500',
+        ]"
       />
       <button
         type="button"

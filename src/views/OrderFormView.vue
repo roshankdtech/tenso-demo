@@ -297,6 +297,7 @@ const applicantLabel = computed(() => auth.user?.label ?? '')
               <AppSelect
                 id="proxy-warehouse"
                 v-model="form.warehouseId"
+                compact
                 :label="t('form.destinationSelect')"
                 :options="warehouseOptions"
                 required
@@ -307,6 +308,7 @@ const applicantLabel = computed(() => auth.user?.label ?? '')
               <AppSelect
                 id="destination-select"
                 v-model="form.warehouseId"
+                compact
                 :label="t('form.destination')"
                 :options="warehouseOptions"
                 required
@@ -332,6 +334,7 @@ const applicantLabel = computed(() => auth.user?.label ?? '')
             <AppInput
               id="proxy-reason"
               v-model="form.reason"
+              compact
               :label="t('form.reason')"
               :placeholder="t('form.reasonPlaceholder')"
               required
@@ -352,6 +355,7 @@ const applicantLabel = computed(() => auth.user?.label ?? '')
           <AppDatePicker
             id="due-date"
             v-model="form.due"
+            compact
             :label="t('form.dueDate')"
             :error="dueError"
             required
@@ -360,6 +364,7 @@ const applicantLabel = computed(() => auth.user?.label ?? '')
           <AppInput
             id="note"
             v-model="form.note"
+            compact
             :label="t('form.note')"
             :placeholder="t('form.notePlaceholder')"
           />
@@ -562,10 +567,11 @@ const applicantLabel = computed(() => auth.user?.label ?? '')
 
       <div class="flex flex-wrap items-center justify-center gap-3">
         <span class="text-sm font-bold text-red-800">{{ formMessage }}</span>
-        <AppButton variant="secondary" @click="onCancel">{{ t('common.cancel') }}</AppButton>
+        <AppButton variant="secondary" compact @click="onCancel">{{ t('common.cancel') }}</AppButton>
         <AppButton
           v-if="!isProxy"
           variant="secondary"
+          compact
           :disabled="submitting || !form.warehouseId"
           @click="onSaveDraft"
         >
@@ -574,6 +580,7 @@ const applicantLabel = computed(() => auth.user?.label ?? '')
         <AppButton
           v-if="canDeleteDraft"
           variant="danger"
+          compact
           :disabled="submitting"
           @click="onDeleteDraft"
         >
@@ -581,6 +588,7 @@ const applicantLabel = computed(() => auth.user?.label ?? '')
         </AppButton>
         <AppButton
           variant="accent"
+          compact
           :disabled="formBad || submitting"
           :loading="submitting"
           @click="onSubmit"

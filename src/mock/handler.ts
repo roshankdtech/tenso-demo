@@ -198,7 +198,7 @@ const warehouses: Warehouse[] = [
   ),
   wh(
     'W06',
-    'Adachi Warehouse (Buyee)',
+    '足立倉庫（バイー）',
     'T-1206',
     'Address to be confirmed by Tenso',
     '',

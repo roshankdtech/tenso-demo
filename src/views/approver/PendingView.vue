@@ -60,7 +60,7 @@ const approverName = computed(() => auth.user?.person ?? '')
       class="flex flex-wrap items-center justify-between gap-3 rounded border border-slate-400 bg-slate-100 p-3 text-sm"
     >
       <span>{{ t('list.pendingNote') }}</span>
-      <AppButton variant="accent" :disabled="!count" @click="approveSelected">
+      <AppButton variant="success" compact :disabled="!count" @click="approveSelected">
         {{ count ? t('list.bulkApprove', { count }) : t('list.bulkApproveNone') }}
       </AppButton>
     </div>

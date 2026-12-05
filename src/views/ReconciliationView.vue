@@ -171,15 +171,22 @@ async function saveExcel(): Promise<void> {
         id="rec-from"
         v-model="filter.from"
         mode="month"
+        compact
         :label="t('reconciliation.from')"
       />
-      <AppDatePicker id="rec-to" v-model="filter.to" mode="month" :label="t('reconciliation.to')" />
+      <AppDatePicker
+        id="rec-to"
+        v-model="filter.to"
+        mode="month"
+        compact
+        :label="t('reconciliation.to')"
+      />
       <label class="flex flex-col gap-1 text-sm">
         <span class="font-bold">{{ t('reconciliation.warehouse') }}</span>
         <select
           id="rec-warehouse"
           v-model="filter.warehouseId"
-          class="border border-slate-500 bg-white px-2 py-2"
+          class="min-h-9 border border-slate-500 bg-white px-2 py-1 text-sm"
         >
           <option value="">{{ t('reconciliation.allWarehouses') }}</option>
           <option v-for="w in masters.warehouses" :key="w.id" :value="w.id">{{ w.name }}</option>
@@ -202,10 +209,10 @@ async function saveExcel(): Promise<void> {
     >
       <span>{{ t('reconciliation.count', { lines: rows.length, orders: orderCount }) }}</span>
       <div class="flex flex-wrap gap-2">
-        <AppButton variant="secondary" :disabled="!rows.length" @click="saveCsv">{{
+        <AppButton variant="secondary" compact :disabled="!rows.length" @click="saveCsv">{{
           t('reconciliation.saveCsv')
         }}</AppButton>
-        <AppButton variant="secondary" :disabled="!rows.length" @click="saveExcel">{{
+        <AppButton variant="secondary" compact :disabled="!rows.length" @click="saveExcel">{{
           t('reconciliation.saveExcel')
         }}</AppButton>
       </div>

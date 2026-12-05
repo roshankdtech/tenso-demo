@@ -552,6 +552,7 @@ export const ja = {
     issuer:
       '発行：久門紙器工業株式会社 → 宛先：tenso株式会社様　5倉庫分を1枚にまとめ、倉庫別の明細を付けます',
     saveCsv: '⬇ 倉庫別明細（CSV）を保存',
+    saveExcel: '⬇ 倉庫別明細（Excel）を保存',
     cols: ['倉庫', '届け先コード', '決裁済の発注', '資材金額', '送料・手数料', '小計（税抜）'],
     total: '合計（請求書1枚）',
     selfApprovedTag: 'うち代理・即決裁 {count}件',
