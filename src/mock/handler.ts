@@ -579,7 +579,29 @@ function notifyWarehouse(o: Order, subject: string, body: string): void {
   sendMail(to, subject, body)
 }
 
-/** Return or rejection: the person who made the request. */
+/** Return or rejection: the person who made the request, and the active staff of their warehouse. */
+function notifyDecision(o: Order, subject: string, body: string): void {
+  const to = new Set<string>()
+  for (const a of accounts) {
+    if (a.status !== '有効') continue
+    const isOwner = a.id === o.ownerId
+    const isSiteStaff = a.role === 'warehouse' && a.warehouseId === o.warehouseId
+    if (isOwner || isSiteStaff) to.add(a.mailAddress)
+  }
+  sendMail([...to], subject, body)
+}
+
+/** Approval: the person who made the request, and every active administrator (each once). */
+function notifyApproval(o: Order): void {
+  const to = new Set<string>()
+  for (const a of accounts) {
+    if (a.status !== '有効') continue
+    if (a.role === 'admin' || a.id === o.ownerId) to.add(a.mailAddress)
+  }
+  sendMail([...to], `発注承認 ${o.no}`, `${o.no} が承認されました。`)
+}
+
+/** Quantity changes: the person who made the request. */
 function notifyOwner(o: Order, subject: string, body: string): void {
   const owner = accounts.find((a) => a.id === o.ownerId)
   if (owner && owner.status === '有効') sendMail([owner.mailAddress], subject, body)
@@ -754,6 +776,7 @@ function approveNow(target: Order, actor: StoredAccount, selfApprove: boolean): 
   target.decided = todayDecided()
   if (selfApprove) target.selfApproved = true
   target.history.push(h(stamp, selfApprove ? '決裁（代理・即決裁）' : '決裁', displayName(actor)))
+  notifyApproval(target)
   const w = warehouses.find((x) => x.id === target.warehouseId)
   sendLog.unshift({
     id: nextLogId++,
@@ -1342,7 +1365,7 @@ async function routeMockRequest(req: MockRequest, res: MockResponse): Promise<vo
     target.status = decision[2] === 'return' ? '差し戻し' : '却下'
     target.reason = reason
     target.history.push(h(nowStamp(), target.status, displayName(account), reason))
-    notifyOwner(
+    notifyDecision(
       target,
       `${target.status === '差し戻し' ? '差し戻し' : '却下'} ${target.no}`,
       `${target.no} は${target.status === '差し戻し' ? '差し戻されました' : '却下されました'}（理由: ${reason}）。`,
